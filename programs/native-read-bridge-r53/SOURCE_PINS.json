@@ -1,0 +1,46 @@
+{
+  "schema": "atlas.r53.source-pins/v1",
+  "status": "OBSERVED_PINS_NOT_HOST_EXECUTION",
+  "repo": {
+    "name": "atlaslattice/Atlas-Intelligence",
+    "commit": "ce68099a3698c745228b80ff1713bfb0e734d6ea",
+    "tree_observation_entries": 189,
+    "tree_truncated": false,
+    "base_license": "MIT_WITH_ATTRIBUTION",
+    "closure": "BASE_TREE_ONLY_NOT_ALL_EXTERNAL_OBJECTS"
+  },
+  "incumbent": {
+    "project": "atlas-work-union",
+    "generation": 10,
+    "revision": "2673f5c12bdc49160b20794725f01d889abf54bc705dbc35064001cad93513c2",
+    "ariadne_edition": "v0.7",
+    "ariadne_sha256": "07533cf7a6b6f567259962bf73efee9b22b47cbacb429499787800e07864e5a6",
+    "writer": "habitatAction",
+    "m119_host_abi": "UNKNOWN_HOLD",
+    "goldentrace_original_effect": "UNKNOWN_HOLD",
+    "native_georust": "UNBOUND",
+    "neural_encoder": "UNBOUND"
+  },
+  "referenced_existing_sources": [
+    {
+      "path": "programs/context-integration/index.mjs",
+      "git_blob_sha": "e36fed1ef98de95cfbca73ca9c921a55a0b23e93",
+      "modified": false
+    },
+    {
+      "path": "programs/civilization-r01/kernels/H06.mjs",
+      "git_blob_sha": "c8900ef36fdbbfc854984cf32b9b5fa7846494c2",
+      "modified": false
+    }
+  ],
+  "predecessors": [
+    {
+      "archive": "originals/R28.zip",
+      "status": "PRESERVED_BYTE_FOR_BYTE"
+    },
+    {
+      "archive": "originals/R29.zip",
+      "status": "PRESERVED_BYTE_FOR_BYTE"
+    }
+  ]
+}
