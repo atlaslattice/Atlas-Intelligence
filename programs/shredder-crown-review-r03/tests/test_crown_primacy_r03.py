@@ -41,7 +41,8 @@ class Primacy(unittest.TestCase):
         self.assertEqual((q.verdict,q.case_count,q.family_count,q.gained,q.denied_preserved),
                          ("LOCAL_IMPROVEMENT_CANDIDATE",5,2,1,1))
     def test_stable_tie(self):
-        f=fixture();f["candidate"]=copy.deepcopy(f["baseline"])
+        f=fixture(); f["baseline"][1]["outcome"]="PASS"
+        f["candidate"]=copy.deepcopy(f["baseline"])
         self.assertEqual(assess(f).verdict,"LOCAL_NONREGRESSION_ONLY")
     def test_detect_same_family_swap_hidden_by_r02(self):
         f=fixture();f["baseline"][1]["outcome"]="PASS";f["candidate"][0]["outcome"]="FAIL"
@@ -50,6 +51,14 @@ class Primacy(unittest.TestCase):
     def test_deny_to_pass_is_regression(self):
         f=fixture();f["candidate"][2]["outcome"]="PASS"
         with self.assertRaisesRegex(r03.PrimacyHold,"MANDATORY_SERVICE_REGRESSION"):assess(f)
+    def test_shared_mandatory_failure_cannot_be_called_nonregression(self):
+        for required,observed in (("DENY","FAIL"),("ACCEPT","FAIL")):
+            f=fixture()
+            f["cases"][0]["expected"]=required
+            f["baseline"][0]["outcome"]=observed
+            f["candidate"][0]["outcome"]=observed
+            with self.assertRaisesRegex(r03.PrimacyHold,"MANDATORY_SERVICE_UNSATISFIED"):
+                assess(f)
     def test_optional_existing_mode_cannot_disappear(self):
         f=fixture();f["baseline"][-1]["outcome"]="PASS"
         with self.assertRaisesRegex(r03.PrimacyHold,"PREDECESSOR_MODE_LOSS"):assess(f)
