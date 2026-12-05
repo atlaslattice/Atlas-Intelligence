@@ -1,0 +1,101 @@
+"""Offline review guard for Apple ABCDE v1 metadata; never opens donor bodies.
+No authority, rights, execution, or source-body certification is inferred.
+"""
+import gzip, hashlib, json, re, sys
+from pathlib import Path
+
+
+def need(ok, reason):
+    if not ok:
+        raise ValueError(reason)
+
+
+def hex_id(v, n):
+    return isinstance(v, str) and len(v) == n and re.fullmatch(r'[0-9a-f]+', v) is not None
+
+
+def root_and_counts(rows):
+    root = {}
+    counts = dict(tracked_blobs=0, gitlink_holds=0, lfs_pointer_holds=0, expanded_bytes=0)
+    for row in rows:
+        need(type(row) is list and len(row) == 6, 'ROW')
+        path, mode, oid, digest, size, state = row
+        need(isinstance(path, str) and len(path) % 2 == 0 and hex_id(path, len(path)), 'PATH_HEX')
+        parts = bytes.fromhex(path).split(b'/')
+        need(all(p not in (b'', b'.', b'..') and b'\0' not in p for p in parts), 'PATH')
+        need(hex_id(oid, 40) and type(size) is int and size >= 0, 'OBJECT')
+        if mode == '160000':
+            need(state == 'GITLINK_HOLD' and digest is None and size == 0, 'GITLINK')
+            counts['gitlink_holds'] += 1
+        else:
+            need(mode in ('100644', '100755', '120000') and hex_id(digest, 64), 'BLOB')
+            need(state in ('TRACKED_BLOB', 'LFS_POINTER_HOLD'), 'STATE')
+            counts['tracked_blobs'] += 1
+            counts['expanded_bytes'] += size
+            counts['lfs_pointer_holds'] += int(state == 'LFS_POINTER_HOLD')
+        d = root
+        for p in parts[:-1]:
+            d = d.setdefault(p, {})
+            need(type(d) is dict, 'COLLISION')
+        need(parts[-1] not in d, 'DUPLICATE')
+        d[parts[-1]] = (mode, oid)
+
+    def tree(d):
+        b = bytearray()
+        for name, v in sorted(d.items(), key=lambda item: item[0] + (b'/' if type(item[1]) is dict else b'')):
+            mode, oid = ('40000', tree(v)) if type(v) is dict else v
+            b.extend(mode.encode() + b' ' + name + b'\0' + bytes.fromhex(oid))
+        return hashlib.sha1(b'tree ' + str(len(b)).encode() + b'\0' + b).hexdigest()
+    return tree(root), counts
+
+
+def verify(base):
+    roster = [json.loads(line) for line in (base/'r01/apple-distributions-roster.jsonl').read_text().splitlines()]
+    names = []
+    ids = set()
+    for r in roster:
+        m = re.fullmatch(r'apple-oss-distributions/([A-Za-z0-9_][A-Za-z0-9_.-]*)', r['repo'])
+        need(m is not None and r['visibility'] == 'public' and r['id'] not in ids, 'ROSTER')
+        names.append(m[1]); ids.add(r['id'])
+    need(len(names) == len(set(n.casefold() for n in names)) == 509, 'ROSTER_COUNT')
+    run = json.loads((base/'work/run.json').read_bytes())
+    rows = run['results']
+    need(len(rows) == 509 and set(r['repo'] for r in rows) == set(names), 'RUN_SCOPE')
+    totals = dict(tracked_blobs=0, gitlink_holds=0, lfs_pointer_holds=0, expanded_bytes=0)
+    for r in rows:
+        name = r['repo']; p = base/'work/pins'/f'{name}.paths.gz'
+        need(r['status'] == 'TRACKED_TREE_VERIFIED' and hex_id(r['commit'], 40), 'RECEIPT')
+        need((base/'work/pins'/f'{name}.json').read_bytes() == (json.dumps(r, sort_keys=True, separators=(',', ':')).encode()+b'\n'), 'RECEIPT_BYTES')
+        need(hashlib.sha256(p.read_bytes()).hexdigest() == r['ledger_sha256'], 'LEDGER_PIN')
+        with gzip.open(p, 'rt', encoding='ascii') as f:
+            root, counts = root_and_counts(map(json.loads, f))
+        need(root == r['tree'], 'TREE_ROOT')
+        for k, v in counts.items():
+            need(type(r[k]) is int and v == r[k], 'COUNT')
+            totals[k] += v
+    for k, v in totals.items():
+        need(type(run[k]) is int and v == run[k], 'TOTAL')
+    need(run['release_eligible'] is False and run['donor_executions'] == run['canonical_writes'] == 0, 'AUTHORITY')
+    return dict(metadata_roots=509, **totals, body_replay=False, release_eligible=False)
+
+
+def self_test():
+    # Twelve distinct fixtures x twelve invalid modifications. No donor code.
+    for i in range(12):
+        good = [f'{i+1:02x}61', '100644', 'a'*40, 'b'*64, i, 'TRACKED_BLOB']
+        root_and_counts([good])
+        bad = []
+        for j, v in [(0,''),(0,'2e2e'),(0,'610062'),(0,'61/62'),(1,'100600'),(2,'z'*40),(3,None),(4,True),(4,-1),(5,'AUTHORIZED'),(1,'160000')]:
+            x = good.copy(); x[j] = v; bad.append([x])
+        bad.append([good, good])
+        for x in bad:
+            try:
+                root_and_counts(x)
+            except ValueError:
+                continue
+            raise RuntimeError('invalid metadata accepted')
+    return 144
+
+
+if __name__ == '__main__':
+    print(json.dumps(dict(negative_controls=self_test(), **verify(Path(sys.argv[1]))), sort_keys=True))
