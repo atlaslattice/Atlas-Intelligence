@@ -1,7 +1,7 @@
 """Offline review guard for Apple ABCDE v1 metadata; never opens donor bodies.
 No authority, rights, execution, or source-body certification is inferred.
 """
-import gzip, hashlib, json, re, sys
+import gzip, hashlib, json, math, re, sys
 from pathlib import Path
 
 
@@ -25,7 +25,17 @@ def strict_loads(raw):
     def invalid_constant(value):
         raise ValueError('NONFINITE_JSON_CONSTANT')
 
-    return json.loads(raw, object_pairs_hook=unique_pairs, parse_constant=invalid_constant)
+    def finite_float(token):
+        value = float(token)
+        # A zero mantissa is legitimate, including signed zero; a nonzero
+        # mantissa must not silently disappear through binary64 underflow.
+        mantissa = re.split('[eE]', token, maxsplit=1)[0]
+        need(math.isfinite(value) and (value != 0 or not re.search('[1-9]', mantissa)),
+             'UNREPRESENTABLE_JSON_FLOAT')
+        return value
+
+    return json.loads(raw, object_pairs_hook=unique_pairs, parse_constant=invalid_constant,
+                      parse_float=finite_float)
 
 
 def root_and_counts(rows):
