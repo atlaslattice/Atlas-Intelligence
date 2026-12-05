@@ -21,7 +21,23 @@ test('boolean and out-of-range ordinal held',()=>{
 const ownerRegistry=process.env.ATLAS_R37_ORIGINAL_REGISTRY;
 const ownerExplorer=process.env.ATLAS_R37_ORIGINAL_EXPLORER;
 let source=null;
-try{if(ownerRegistry&&ownerExplorer)source={registryBytes:readFileSync(ownerRegistry),explorerBytes:readFileSync(ownerExplorer)}}catch{}
+const configured=ownerRegistry!==undefined||ownerExplorer!==undefined;
+let sourceConfigError=null;
+if(configured){
+ if(!ownerRegistry||!ownerExplorer){sourceConfigError='Both owner source paths are required';}
+ else {
+  try{source={registryBytes:readFileSync(ownerRegistry),explorerBytes:readFileSync(ownerExplorer)}}
+  catch{sourceConfigError='Configured owner source could not be read';}
+ }
+}
+test('explicit owner source configuration must be readable',{skip:!configured},()=>{
+ assert.equal(sourceConfigError,null);
+ assert.ok(source);
+});
+test('untrusted synthetic inputs cannot satisfy original source pins',()=>{
+ assert.throws(()=>makeOriginalWorkMap({registryBytes:Buffer.from('{}'),explorerBytes:Buffer.from('<html>')}),/ORIGINAL_SOURCE_PIN_MISMATCH/);
+ assert.throws(()=>makeOriginalWorkMap({registryBytes:'{}',explorerBytes:Buffer.from('<html>')}),/NATIVE_INPUT_REQUIRED/);
+});
 test('owner source pin and all 1728 original Work jobs',{skip:!source},()=>{
  assert.equal(sha(source.registryBytes),ARIADNE_SHA);
  assert.equal(sha(source.explorerBytes),EXPLORER_SHA);
