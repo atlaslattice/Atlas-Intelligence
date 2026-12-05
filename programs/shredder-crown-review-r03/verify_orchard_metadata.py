@@ -14,6 +14,20 @@ def hex_id(v, n):
     return isinstance(v, str) and len(v) == n and re.fullmatch(r'[0-9a-f]+', v) is not None
 
 
+def strict_loads(raw):
+    def unique_pairs(pairs):
+        result = {}
+        for key, value in pairs:
+            need(key not in result, 'DUPLICATE_JSON_KEY')
+            result[key] = value
+        return result
+
+    def invalid_constant(value):
+        raise ValueError('NONFINITE_JSON_CONSTANT')
+
+    return json.loads(raw, object_pairs_hook=unique_pairs, parse_constant=invalid_constant)
+
+
 def root_and_counts(rows):
     root = {}
     counts = dict(tracked_blobs=0, gitlink_holds=0, lfs_pointer_holds=0, expanded_bytes=0)
@@ -50,7 +64,7 @@ def root_and_counts(rows):
 
 
 def verify(base):
-    roster = [json.loads(line) for line in (base/'r01/apple-distributions-roster.jsonl').read_text().splitlines()]
+    roster = [strict_loads(line) for line in (base/'r01/apple-distributions-roster.jsonl').read_text().splitlines()]
     names = []
     ids = set()
     for r in roster:
@@ -58,7 +72,7 @@ def verify(base):
         need(m is not None and r['visibility'] == 'public' and r['id'] not in ids, 'ROSTER')
         names.append(m[1]); ids.add(r['id'])
     need(len(names) == len(set(n.casefold() for n in names)) == 509, 'ROSTER_COUNT')
-    run = json.loads((base/'work/run.json').read_bytes())
+    run = strict_loads((base/'work/run.json').read_bytes())
     rows = run['results']
     need(len(rows) == 509 and set(r['repo'] for r in rows) == set(names), 'RUN_SCOPE')
     totals = dict(tracked_blobs=0, gitlink_holds=0, lfs_pointer_holds=0, expanded_bytes=0)
@@ -68,14 +82,14 @@ def verify(base):
         need((base/'work/pins'/f'{name}.json').read_bytes() == (json.dumps(r, sort_keys=True, separators=(',', ':')).encode()+b'\n'), 'RECEIPT_BYTES')
         need(hashlib.sha256(p.read_bytes()).hexdigest() == r['ledger_sha256'], 'LEDGER_PIN')
         with gzip.open(p, 'rt', encoding='ascii') as f:
-            root, counts = root_and_counts(map(json.loads, f))
+            root, counts = root_and_counts(map(strict_loads, f))
         need(root == r['tree'], 'TREE_ROOT')
         for k, v in counts.items():
             need(type(r[k]) is int and v == r[k], 'COUNT')
             totals[k] += v
     for k, v in totals.items():
         need(type(run[k]) is int and v == run[k], 'TOTAL')
-    need(run['release_eligible'] is False and run['donor_executions'] == run['canonical_writes'] == 0, 'AUTHORITY')
+    need(run['release_eligible'] is False and all(type(run[k]) is int and run[k] == 0 for k in ('donor_executions', 'canonical_writes')), 'AUTHORITY')
     return dict(metadata_roots=509, **totals, body_replay=False, release_eligible=False)
 
 
