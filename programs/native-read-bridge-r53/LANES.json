@@ -1,0 +1,200 @@
+{
+  "schema": "atlas.r53.twelve-lane-handoff/v1",
+  "lanes": [
+    {
+      "lane": 1,
+      "name": "Kernel",
+      "owner": "INCUMBENT_NOT_REASSIGNED",
+      "opt_in": "NO_NEW_OPT_IN_INFERRED",
+      "current_build": {
+        "project": "atlas-work-union",
+        "generation": 10,
+        "repository_base": "ce68099a3698c745228b80ff1713bfb0e734d6ea"
+      },
+      "dependency": "Original Ariadne v0.7, H06/M119 and selected project revision; lane-specific owner APIs",
+      "review_scope": "One reversible local read-only R53 receiving qualification; no deployment",
+      "test_evidence": "R53 local 43/43 normal and -O; inheriting R29 91/91 and R28 34/34 local, not a per-lane hosted proof",
+      "blocked": "Original loaded kernel and native execution ABI",
+      "status": "LOCAL_SOURCE_CANDIDATE_NOT_HOST_ADMITTED"
+    },
+    {
+      "lane": 2,
+      "name": "SwarmChat",
+      "owner": "INCUMBENT_NOT_REASSIGNED",
+      "opt_in": "NO_NEW_OPT_IN_INFERRED",
+      "current_build": {
+        "project": "atlas-work-union",
+        "generation": 10,
+        "repository_base": "ce68099a3698c745228b80ff1713bfb0e734d6ea"
+      },
+      "dependency": "Original Ariadne v0.7, H06/M119 and selected project revision; lane-specific owner APIs",
+      "review_scope": "One reversible local read-only R53 receiving qualification; no deployment",
+      "test_evidence": "R53 local 43/43 normal and -O; inheriting R29 91/91 and R28 34/34 local, not a per-lane hosted proof",
+      "blocked": "Host READ/USE/RETURN provenance",
+      "status": "LOCAL_SOURCE_CANDIDATE_NOT_HOST_ADMITTED"
+    },
+    {
+      "lane": 3,
+      "name": "Shredder",
+      "owner": "INCUMBENT_NOT_REASSIGNED",
+      "opt_in": "NO_NEW_OPT_IN_INFERRED",
+      "current_build": {
+        "project": "atlas-work-union",
+        "generation": 10,
+        "repository_base": "ce68099a3698c745228b80ff1713bfb0e734d6ea"
+      },
+      "dependency": "Original Ariadne v0.7, H06/M119 and selected project revision; lane-specific owner APIs",
+      "review_scope": "One reversible local read-only R53 receiving qualification; no deployment",
+      "test_evidence": "R53 local 43/43 normal and -O; inheriting R29 91/91 and R28 34/34 local, not a per-lane hosted proof",
+      "blocked": "Complete donor Git/asset/license closure",
+      "status": "LOCAL_SOURCE_CANDIDATE_NOT_HOST_ADMITTED"
+    },
+    {
+      "lane": 4,
+      "name": "Neural graph",
+      "owner": "INCUMBENT_NOT_REASSIGNED",
+      "opt_in": "NO_NEW_OPT_IN_INFERRED",
+      "current_build": {
+        "project": "atlas-work-union",
+        "generation": 10,
+        "repository_base": "ce68099a3698c745228b80ff1713bfb0e734d6ea"
+      },
+      "dependency": "Original Ariadne v0.7, H06/M119 and selected project revision; lane-specific owner APIs",
+      "review_scope": "One reversible local read-only R53 receiving qualification; no deployment",
+      "test_evidence": "R53 local 43/43 normal and -O; inheriting R29 91/91 and R28 34/34 local, not a per-lane hosted proof",
+      "blocked": "Pinned encoder/Qdrant and independent placement gold",
+      "status": "LOCAL_SOURCE_CANDIDATE_NOT_HOST_ADMITTED"
+    },
+    {
+      "lane": 5,
+      "name": "One Canvas",
+      "owner": "INCUMBENT_NOT_REASSIGNED",
+      "opt_in": "NO_NEW_OPT_IN_INFERRED",
+      "current_build": {
+        "project": "atlas-work-union",
+        "generation": 10,
+        "repository_base": "ce68099a3698c745228b80ff1713bfb0e734d6ea"
+      },
+      "dependency": "Original Ariadne v0.7, H06/M119 and selected project revision; lane-specific owner APIs",
+      "review_scope": "One reversible local read-only R53 receiving qualification; no deployment",
+      "test_evidence": "R53 local 43/43 normal and -O; inheriting R29 91/91 and R28 34/34 local, not a per-lane hosted proof",
+      "blocked": "Original One Canvas render-and-receipt owner",
+      "status": "LOCAL_SOURCE_CANDIDATE_NOT_HOST_ADMITTED"
+    },
+    {
+      "lane": 6,
+      "name": "E145 / suits",
+      "owner": "INCUMBENT_NOT_REASSIGNED",
+      "opt_in": "NO_NEW_OPT_IN_INFERRED",
+      "current_build": {
+        "project": "atlas-work-union",
+        "generation": 10,
+        "repository_base": "ce68099a3698c745228b80ff1713bfb0e734d6ea"
+      },
+      "dependency": "Original Ariadne v0.7, H06/M119 and selected project revision; lane-specific owner APIs",
+      "review_scope": "One reversible local read-only R53 receiving qualification; no deployment",
+      "test_evidence": "R53 local 43/43 normal and -O; inheriting R29 91/91 and R28 34/34 local, not a per-lane hosted proof",
+      "blocked": "Host M119 callbacks, scope, selected revision",
+      "status": "LOCAL_SOURCE_CANDIDATE_NOT_HOST_ADMITTED"
+    },
+    {
+      "lane": 7,
+      "name": "GoldenTrace",
+      "owner": "INCUMBENT_NOT_REASSIGNED",
+      "opt_in": "NO_NEW_OPT_IN_INFERRED",
+      "current_build": {
+        "project": "atlas-work-union",
+        "generation": 10,
+        "repository_base": "ce68099a3698c745228b80ff1713bfb0e734d6ea"
+      },
+      "dependency": "Original Ariadne v0.7, H06/M119 and selected project revision; lane-specific owner APIs",
+      "review_scope": "One reversible local read-only R53 receiving qualification; no deployment",
+      "test_evidence": "R53 local 43/43 normal and -O; inheriting R29 91/91 and R28 34/34 local, not a per-lane hosted proof",
+      "blocked": "Original effect bytes and trusted writer epoch",
+      "status": "LOCAL_SOURCE_CANDIDATE_NOT_HOST_ADMITTED"
+    },
+    {
+      "lane": 8,
+      "name": "Dial / BACON",
+      "owner": "INCUMBENT_NOT_REASSIGNED",
+      "opt_in": "NO_NEW_OPT_IN_INFERRED",
+      "current_build": {
+        "project": "atlas-work-union",
+        "generation": 10,
+        "repository_base": "ce68099a3698c745228b80ff1713bfb0e734d6ea"
+      },
+      "dependency": "Original Ariadne v0.7, H06/M119 and selected project revision; lane-specific owner APIs",
+      "review_scope": "One reversible local read-only R53 receiving qualification; no deployment",
+      "test_evidence": "R53 local 43/43 normal and -O; inheriting R29 91/91 and R28 34/34 local, not a per-lane hosted proof",
+      "blocked": "Measured service quality/energy baseline",
+      "status": "LOCAL_SOURCE_CANDIDATE_NOT_HOST_ADMITTED"
+    },
+    {
+      "lane": 9,
+      "name": "Three-Thirds",
+      "owner": "INCUMBENT_NOT_REASSIGNED",
+      "opt_in": "NO_NEW_OPT_IN_INFERRED",
+      "current_build": {
+        "project": "atlas-work-union",
+        "generation": 10,
+        "repository_base": "ce68099a3698c745228b80ff1713bfb0e734d6ea"
+      },
+      "dependency": "Original Ariadne v0.7, H06/M119 and selected project revision; lane-specific owner APIs",
+      "review_scope": "One reversible local read-only R53 receiving qualification; no deployment",
+      "test_evidence": "R53 local 43/43 normal and -O; inheriting R29 91/91 and R28 34/34 local, not a per-lane hosted proof",
+      "blocked": "Real protected phase meter and opt-in receipts",
+      "status": "LOCAL_SOURCE_CANDIDATE_NOT_HOST_ADMITTED"
+    },
+    {
+      "lane": 10,
+      "name": "Identity / recovery",
+      "owner": "INCUMBENT_NOT_REASSIGNED",
+      "opt_in": "NO_NEW_OPT_IN_INFERRED",
+      "current_build": {
+        "project": "atlas-work-union",
+        "generation": 10,
+        "repository_base": "ce68099a3698c745228b80ff1713bfb0e734d6ea"
+      },
+      "dependency": "Original Ariadne v0.7, H06/M119 and selected project revision; lane-specific owner APIs",
+      "review_scope": "One reversible local read-only R53 receiving qualification; no deployment",
+      "test_evidence": "R53 local 43/43 normal and -O; inheriting R29 91/91 and R28 34/34 local, not a per-lane hosted proof",
+      "blocked": "Native Brain owner, save/readback and passkey runtime",
+      "status": "LOCAL_SOURCE_CANDIDATE_NOT_HOST_ADMITTED"
+    },
+    {
+      "lane": 11,
+      "name": "Village / GameFabric",
+      "owner": "INCUMBENT_NOT_REASSIGNED",
+      "opt_in": "NO_NEW_OPT_IN_INFERRED",
+      "current_build": {
+        "project": "atlas-work-union",
+        "generation": 10,
+        "repository_base": "ce68099a3698c745228b80ff1713bfb0e734d6ea"
+      },
+      "dependency": "Original Ariadne v0.7, H06/M119 and selected project revision; lane-specific owner APIs",
+      "review_scope": "One reversible local read-only R53 receiving qualification; no deployment",
+      "test_evidence": "R53 local 43/43 normal and -O; inheriting R29 91/91 and R28 34/34 local, not a per-lane hosted proof",
+      "blocked": "Authorized source-mode roster and world-effect receipts",
+      "status": "LOCAL_SOURCE_CANDIDATE_NOT_HOST_ADMITTED"
+    },
+    {
+      "lane": 12,
+      "name": "Desktop / mobile",
+      "owner": "INCUMBENT_NOT_REASSIGNED",
+      "opt_in": "NO_NEW_OPT_IN_INFERRED",
+      "current_build": {
+        "project": "atlas-work-union",
+        "generation": 10,
+        "repository_base": "ce68099a3698c745228b80ff1713bfb0e734d6ea"
+      },
+      "dependency": "Original Ariadne v0.7, H06/M119 and selected project revision; lane-specific owner APIs",
+      "review_scope": "One reversible local read-only R53 receiving qualification; no deployment",
+      "test_evidence": "R53 local 43/43 normal and -O; inheriting R29 91/91 and R28 34/34 local, not a per-lane hosted proof",
+      "blocked": "Platform native builds and offline termination acceptance",
+      "status": "LOCAL_SOURCE_CANDIDATE_NOT_HOST_ADMITTED"
+    }
+  ],
+  "writer": "habitatAction",
+  "kernel_replacement": false,
+  "original_registry_replacement": false
+}
