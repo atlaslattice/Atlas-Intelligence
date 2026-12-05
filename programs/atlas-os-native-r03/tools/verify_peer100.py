@@ -14,27 +14,36 @@ FAMILIES = ["hsn-valid", "hsn-malformed", "quota-delegate", "quota-overdraft",
             "scheduler-exhaustion", "malformed-ipc"]
 
 
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
 def verify_log(path):
     b = pathlib.Path(path).read_bytes()
     lines = b.decode("utf-8").strip().splitlines()
-    assert len(lines) == 101, (path, len(lines))
+    require(len(lines) == 101, (path, len(lines)))
     receipts = []
     for ix, line in enumerate(lines[:100]):
         family, case = FAMILIES[ix // 10], ix % 10 + 1
-        assert line == f"PASS|{ix+1:03}|{family}|{case}", (path, ix, line)
+        require(line == f"PASS|{ix+1:03}|{family}|{case}", (path, ix, line))
         receipts.append({"pass": ix+1, "family": family, "case": case,
                          "source": "unchanged original Atlas Native R03 C", "status": "LOCAL_TEST"})
-    assert lines[-1].startswith("SUMMARY|100|"), lines[-1]
+    require(lines[-1].startswith("SUMMARY|100|"), lines[-1])
     _, count, assertion_count, qualifier = lines[-1].split("|")
-    assert count == "100" and qualifier == "LOCAL_C_SYNTHETIC_ONLY"
-    assert int(assertion_count) > 10000
+    require(count == "100" and qualifier == "LOCAL_C_SYNTHETIC_ONLY", "invalid summary")
+    require(re.fullmatch(r"[1-9][0-9]*", assertion_count) is not None, "invalid assertion count")
+    require(int(assertion_count) > 10000, "insufficient assertions")
     return {"sha256": hashlib.sha256(b).hexdigest(), "assertions": int(assertion_count), "receipts": receipts}
 
 
 def main(paths):
-    assert len(paths) == 3
+    require(len(paths) == 3, "exactly three input logs required")
+    inputs = [pathlib.Path(p) for p in paths]
+    require(not any(a.samefile(b) for i, a in enumerate(inputs) for b in inputs[:i]),
+            "input logs must be distinct files")
     results = [verify_log(p) for p in paths]
-    assert results[0] == results[1] == results[2], "compiler modes have different outputs"
+    require(results[0] == results[1] == results[2], "compiler modes have different outputs")
     out = {"schema": "atlas.native-r03.peer100.review-receipt/v1",
            "count": 100, "total_assertions_each_build": results[0]["assertions"],
            "toolchains": ["gcc-O2", "clang-O2", "gcc-asan-ubsan"],
