@@ -141,6 +141,10 @@ def assess(review_bytes:bytes, expected_review_sha256:str, offer_sha256:str,
         a=_satisfied(c["expected"],baseline[k]);b=_satisfied(c["expected"],candidate[k])
         if a and not b:
             raise PrimacyHold("HOLD_MANDATORY_SERVICE_REGRESSION" if c["mandatory"] else "HOLD_PREDECESSOR_MODE_LOSS")
+        # Quality nonregression alone is never enough for a mandatory service:
+        # a failure that already existed in the baseline is still a failure.
+        if c["mandatory"] and not b:
+            raise PrimacyHold("HOLD_MANDATORY_SERVICE_UNSATISFIED")
         if candidate[k] in ("HOLD","UNKNOWN"):
             raise PrimacyHold("HOLD_CANDIDATE_UNKNOWN_SERVICE")
         if not a and b:gains+=1
