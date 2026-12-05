@@ -2,7 +2,7 @@
 """Independent structural receipt/proof verifier. Works without network/model."""
 from __future__ import annotations
 import argparse,json,pathlib,sys
-from atlas1728 import digest,verify_merkle_proof,assemble_merkle,SourceContractError
+from atlas1728 import digest,verify_merkle_proof,assemble_merkle,SourceContractError,address,from_ordinal,scope_role
 
 def verify(orders_path,proofs_path,summary_path):
     program=json.loads(pathlib.Path(orders_path).read_text())
@@ -13,6 +13,14 @@ def verify(orders_path,proofs_path,summary_path):
     if len(orders)!=1728 or len(items)!=1728 or root!=proofs['root'] or root!=summary['workOrderMerkleRoot']:
         raise SourceContractError('RECEIPT_MANIFEST_DRIFT')
     for i,(order,entry) in enumerate(zip(orders,items)):
+        h,s,n=from_ordinal(i)
+        if (type(order.get('ordinal')) is not int or order['ordinal']!=i
+                or order.get('canonical')!=address(h,s,n)
+                or order.get('taskId')!=f'AF1728-{i+1:04d}'
+                or order.get('houseId')!=f'H{h:02d}'
+                or order.get('sphereId')!=f'H{h:02d}.S{s:02d}'
+                or order.get('role')!=scope_role(s)):
+            raise SourceContractError('WORK_ORDER_POSITION_DRIFT_'+str(i))
         body={k:v for k,v in order.items() if k!='workOrderSha256'}
         sha=digest(body,'atlas.foundry.workorder/v1')
         if sha!=order['workOrderSha256'] or sha!=entry['leafSha256']:
