@@ -1,0 +1,15 @@
+{
+  "schema": "atlas.shredder.crown-r03-public-review/v1",
+  "selectedAction": "REVIEW_ONLY_NEVER_HOST_DISPATCH",
+  "originalR02ArchiveSha256": "4ae5812cf08383ddb81148753058ff828c57b8ec21a6af48e587948f212f5213",
+  "originalR02ZipRedistributed": false,
+  "originalBrokerBodiesIncluded": false,
+  "newLocalTestMethodsPerMode": 29,
+  "nativeGeoRustCompiler": "UNBOUND",
+  "qdrant": "UNBOUND",
+  "m119Rights": "UNKNOWN",
+  "originalGoldenTraceReturn": "UNKNOWN",
+  "sourceLicenseClosure": "HOLD",
+  "actualShredderHostIntegration": false,
+  "deployment": false
+}
