@@ -49,6 +49,24 @@ def _strict_json(raw):
     except (UnicodeError,ValueError) as e:raise PrimacyHold('HOLD_INVALID_UNICODE') from e
     return o
 
+def _same_json(left,right):
+    if type(left) is not type(right): return False
+    if type(left) is dict:
+        return left.keys()==right.keys() and all(_same_json(left[k],right[k]) for k in left)
+    if type(left) is list:
+        return len(left)==len(right) and all(_same_json(a,b) for a,b in zip(left,right))
+    return left==right
+
+def _same_row(candidate,row):
+    if type(candidate) is not dict: return False
+    if _same_json(candidate,row): return True
+    if row.get('kind')=='blob': return False
+    # Original non-body rows may omit these null placeholders; never overwrite.
+    normalized=dict(candidate)
+    for k in ('size','sha256'):
+        if k in row and row[k] is None: normalized.setdefault(k,None)
+    return _same_json(normalized,row)
+
 def verify_original_archive(output_dir,*,expected_offer_sha256,expected_profile_sha256,profile_bytes,current_scope="PUBLIC_SYNTHETIC_LOCAL"):
     # Not suitable for hostile concurrent writers; only one trusted local
     # archive. No private-data fallback. All writes remain with R02 itself.
@@ -64,7 +82,16 @@ def verify_original_archive(output_dir,*,expected_offer_sha256,expected_profile_
     rows=p['rows']
     ensure(type(rows) is list and 0<len(rows)<=MAX_ROWS and
            len(rows)==_int_text(p['occurrenceCount']),"HOLD_INDEPENDENT_ROSTER_DENOMINATOR")
-    actual_total=sum(row.get('size') or 0 for row in rows if type(row) is dict)
+    actual_total=0
+    for row in rows:
+        ensure(type(row) is dict,"HOLD_EXPECTED_ROW")
+        n=row.get('size')
+        if row.get('kind')=='blob':
+            ensure(type(n) is int and 0<=n<=MAX_OBJECT,"HOLD_EXPECTED_OBJECT_FIELD")
+            actual_total+=n
+        else:
+            ensure(n is None and row.get('sha256') is None,"HOLD_EXPECTED_NONBODY_FIELD")
+    ensure(type(p['scopes']) is list,"HOLD_SCOPE_NUMBER")
     ensure(actual_total==_int_text(p['logicalBytes']) and actual_total<=MAX_LOGICAL,"HOLD_LOGICAL_BYTES")
     base=Path(output_dir)
     ensure(base.is_dir() and not base.is_symlink(),"HOLD_PUBLICATION_MISSING")
@@ -77,12 +104,13 @@ def verify_original_archive(output_dir,*,expected_offer_sha256,expected_profile_
     ensure(type(rec) is dict and rec.get('schema')=='atlas.local.source-cut-publication/v2' and
            rec.get('inputSha256')==expected_offer_sha256 and
            rec.get('reviewedRosterSha256')==expected_profile_sha256,"HOLD_PUBLICATION_CONTEXT_CHANGED")
+    ensure(type(effect) is dict,"HOLD_OLD_RECEIPT_SCHEMA")
     a_sha=_sha_file(base/'source-objects.zip')
     receipt_sha=_sha_file(base/'receipt.json')
     ensure(rec.get('archiveSha256')==a_sha and rec.get('receiptSha256')==receipt_sha and
            effect.get('archive_sha256')==a_sha,"HOLD_LOCAL_DIGEST_ASSOCIATION")
-    ensure(effect.get('tracked_occurrences')==len(rows) and
-           effect.get('logical_bytes')==actual_total and effect.get('holds')==[],"HOLD_OLD_RECEIPT_COUNTS")
+    ensure(_same_json(effect.get('tracked_occurrences'),len(rows)) and
+           _same_json(effect.get('logical_bytes'),actual_total) and effect.get('holds')==[],"HOLD_OLD_RECEIPT_COUNTS")
     verified={};member_set=set()
     with zipfile.ZipFile(base/'source-objects.zip') as z:
         names=z.namelist()
@@ -102,8 +130,7 @@ def verify_original_archive(output_dir,*,expected_offer_sha256,expected_profile_
                 candidate=_strict_json(b)
                 # Retain every type/field, including separate occurrences over
                 # the same physical body. Only exact externally expected row passes.
-                ensure(candidate==row or
-                       (candidate | {'size':None,'sha256':None})==row,
+                ensure(_same_row(candidate,row),
                        "HOLD_INDEPENDENT_ORDERED_ROW_MISMATCH")
                 if row.get('kind')=='blob':
                     h=row.get('sha256');n=row.get('size')
@@ -116,9 +143,11 @@ def verify_original_archive(output_dir,*,expected_offer_sha256,expected_profile_
         ensure(z.getinfo('source-scopes.json').file_size<=4*1024*1024,"HOLD_SCOPES_BYTE_BOUND")
         scopes=_strict_json(z.read('source-scopes.json'))
         ensure(type(scopes) is list and len(scopes)==len(p['scopes']),"HOLD_SCOPE_NUMBER")
-        ensure(type(effect.get('verified_scopes')) is list and scopes==effect['verified_scopes'],"HOLD_SCOPE_RECEIPT_MISMATCH")
+        ensure(type(effect.get('verified_scopes')) is list and _same_json(scopes,effect['verified_scopes']),"HOLD_SCOPE_RECEIPT_MISMATCH")
         for j,s in enumerate(scopes):
-            ensure({k:s[k] for k in ('id','commit','tree')}==p['scopes'][j],"HOLD_SCOPE_ORIGINAL_ROOT_MISMATCH")
+            ensure(type(s) is dict and all(k in s for k in ('id','commit','tree')),
+                   "HOLD_SCOPE_ORIGINAL_ROOT_MISMATCH")
+            ensure(_same_json({k:s[k] for k in ('id','commit','tree')},p['scopes'][j]),"HOLD_SCOPE_ORIGINAL_ROOT_MISMATCH")
         expected_names={f'objects/{h}' for h in verified}|{'source-occurrences.jsonl','source-scopes.json'}
         ensure(set(names)==expected_names,"HOLD_COMPLETE_ARCHIVE_ROSTER")
         object_bytes=0
