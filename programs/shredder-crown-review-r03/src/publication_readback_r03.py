@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 import zipfile
 
-from crown_primacy_r03 import PrimacyHold, ensure, _plain
+from crown_primacy_r03 import PrimacyHold, ensure, _check_wire_depth, _bounded_int
 
 HEX64=re.compile(r"[0-9a-f]{64}\Z")
 MAX_PROFILE=48*1024*1024
@@ -37,10 +37,15 @@ def _strict_json(raw):
             d[k]=v
         return d
     def const(v): raise PrimacyHold("HOLD_NONFINITE_JSON")
-    try: o=json.loads(raw.decode('utf-8','strict'),object_pairs_hook=pair,parse_constant=const)
+    try:
+        src=raw.decode('utf-8','strict')
+        _check_wire_depth(src)
+        o=json.loads(src,object_pairs_hook=pair,parse_constant=const,parse_int=_bounded_int)
+    except RecursionError as e:raise PrimacyHold('HOLD_DEPTH') from e
     except (UnicodeError,json.JSONDecodeError) as e:raise PrimacyHold('HOLD_INVALID_WIRE') from e
     # UTF-8 round trip detects surrogates assembled from JSON escapes.
     try:json.dumps(o,ensure_ascii=False,allow_nan=False).encode('utf8')
+    except RecursionError as e:raise PrimacyHold('HOLD_DEPTH') from e
     except (UnicodeError,ValueError) as e:raise PrimacyHold('HOLD_INVALID_UNICODE') from e
     return o
 
