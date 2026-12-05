@@ -1,0 +1,1310 @@
+{
+  "schema": "atlas.review.pr-dependency-cut/v1",
+  "date": "2026-12-05",
+  "repository": "atlaslattice/Atlas-Intelligence",
+  "mainSha": "ce68099a3698c745228b80ff1713bfb0e734d6ea",
+  "scope": "Open PRs only; snapshot not current authorization or Git ancestry proof; exact branch references and API base/head SHA comparisons only.",
+  "status": "REVIEW_ONLY_NO_MERGE",
+  "summary": {
+    "open": 80,
+    "draft": 79,
+    "roots": 16,
+    "relations": {
+      "MAIN_MOVED": 7,
+      "PARENT_MOVED": 12,
+      "EXACT_OPEN_PARENT": 52,
+      "MAIN_EXACT": 9
+    },
+    "filenameSets": 12,
+    "filenamePairComparisons": 66,
+    "overlapPairs": 9
+  },
+  "rows": [
+    {
+      "number": 1,
+      "title": "Atlas ARI v0.1 — two-brain validation, UWS/Sheldonbrain, receipt graph and Dream fabric",
+      "draft": true,
+      "head": "feature/atlas-ari-dual-brain-fabric-20261011",
+      "headSha": "c8321b2993651277baefc593d0f0a08c12bb64c8",
+      "base": "main",
+      "baseSha": "c17a50f3bd3f4f01e0ee22273aaf4fe18f1bc349",
+      "parent": null,
+      "relation": "MAIN_MOVED",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/1"
+    },
+    {
+      "number": 2,
+      "title": "ATLAS ARI: GPT-centric UWS full-tool adapter with gated writes",
+      "draft": true,
+      "head": "feature/ari-uws-full-capability-20261011",
+      "headSha": "0d914aa4b7498cf9b38afbce55a4135862bdb81b",
+      "base": "main",
+      "baseSha": "c17a50f3bd3f4f01e0ee22273aaf4fe18f1bc349",
+      "parent": null,
+      "relation": "MAIN_MOVED",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/2"
+    },
+    {
+      "number": 4,
+      "title": "50 ACTUAL bounded GitHub Work macroturns — source receipts and release holds",
+      "draft": true,
+      "head": "work/actual50-macroturn-20261122-v1",
+      "headSha": "6b2b05b4528a6f987ca7b75c0e7f0c477fc15493",
+      "base": "main",
+      "baseSha": "4396e31fd4eaa68706f1ced2318674b93997a9a4",
+      "parent": null,
+      "relation": "MAIN_MOVED",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/4"
+    },
+    {
+      "number": 5,
+      "title": "DRAFT Atlas ONE v0.2: tested 8-event source→review circuit, edition-scoped 12D federation",
+      "draft": true,
+      "head": "feat/atlas-one-federated-contract-20261122",
+      "headSha": "705d1ab9f33e13f85ffe66f0103a1d10c70c78e9",
+      "base": "main",
+      "baseSha": "4396e31fd4eaa68706f1ced2318674b93997a9a4",
+      "parent": null,
+      "relation": "MAIN_MOVED",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/5"
+    },
+    {
+      "number": 8,
+      "title": "Draft: replace legacy Atlas orchestration with one OpenAI-native Atlas ONE v2 core",
+      "draft": true,
+      "head": "rewrite/atlas-one-v2-openai-native-20261122",
+      "headSha": "8310db76277bb3860fdfde3c08d66bb20e43b23d",
+      "base": "main",
+      "baseSha": "0119dcf46747cb29eb86f0f46ba72f18916f7497",
+      "parent": null,
+      "relation": "MAIN_MOVED",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/8"
+    },
+    {
+      "number": 9,
+      "title": "DRAFT companion: source-only NO-GO publication gate for Atlas ONE v2",
+      "draft": true,
+      "head": "review/atlas-one-v2-source-publish-gate-20261122",
+      "headSha": "0a18723259a3189726ef8fa9c0d23a45b046eae0",
+      "base": "rewrite/atlas-one-v2-openai-native-20261122",
+      "baseSha": "8ea08c772be09fe0f7b3e52a69faaad8733b0262",
+      "parent": 8,
+      "relation": "PARENT_MOVED",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/9"
+    },
+    {
+      "number": 10,
+      "title": "DRAFT companion: uniform Work denial, 5×2 source tests and host privacy falsifier",
+      "draft": true,
+      "head": "review/atlas-v2-uniform-work-denial-20261122-r09",
+      "headSha": "62e0512023bf681199b2f81509573133ff6b26eb",
+      "base": "rewrite/atlas-one-v2-openai-native-20261122",
+      "baseSha": "8310db76277bb3860fdfde3c08d66bb20e43b23d",
+      "parent": 8,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/10"
+    },
+    {
+      "number": 11,
+      "title": "DRAFT companion: opt-in Work abort observation and irreversible-egress tests",
+      "draft": true,
+      "head": "review/atlas-v2-observed-abort-source-20261122-r10",
+      "headSha": "15ae4d1f81fdc792490397cb48f4d13cb0dde31b",
+      "base": "review/atlas-v2-uniform-work-denial-20261122-r09",
+      "baseSha": "62e0512023bf681199b2f81509573133ff6b26eb",
+      "parent": 10,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/11"
+    },
+    {
+      "number": 12,
+      "title": "DRAFT companion: bind journal v3 requestId/inputDigest and quarantine legacy receipts",
+      "draft": true,
+      "head": "review/atlas-one-v2-request-id-journal-v3-20261122-r11",
+      "headSha": "3f7124950c7532371bd907e4fb900d7c24ee614d",
+      "base": "rewrite/atlas-one-v2-openai-native-20261122",
+      "baseSha": "8310db76277bb3860fdfde3c08d66bb20e43b23d",
+      "parent": 8,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/12"
+    },
+    {
+      "number": 13,
+      "title": "DRAFT companion: snapshot journal detail and avoid inherited run-ID collisions",
+      "draft": true,
+      "head": "review/atlas-one-v2-journal-snapshot-r12-20261122",
+      "headSha": "41bc12f14ba9af5388e312d374b9783a3ae87807",
+      "base": "review/atlas-one-v2-request-id-journal-v3-20261122-r11",
+      "baseSha": "3f7124950c7532371bd907e4fb900d7c24ee614d",
+      "parent": 12,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/13"
+    },
+    {
+      "number": 14,
+      "title": "DRAFT: integrate current main and record CI admission account lock",
+      "draft": true,
+      "head": "ci/actions-admission-system-recovery-20261123",
+      "headSha": "c1192a619da0f8fb84ec5fed2c476891bcbafc8e",
+      "base": "main",
+      "baseSha": "ce68099a3698c745228b80ff1713bfb0e734d6ea",
+      "parent": null,
+      "relation": "MAIN_EXACT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/14"
+    },
+    {
+      "number": 16,
+      "title": "DRAFT: Atlas ONE v2 room lifecycle + 12-House CANON–HSN–glyph review bridge",
+      "draft": true,
+      "head": "review/atlas-one-v2-civilizational-bridge-20261123",
+      "headSha": "671498c49ebbe7bab12952365e80c5e8bbdd1525",
+      "base": "rewrite/atlas-one-v2-openai-native-20261122",
+      "baseSha": "8310db76277bb3860fdfde3c08d66bb20e43b23d",
+      "parent": 8,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/16"
+    },
+    {
+      "number": 17,
+      "title": "DRAFT: fence SwarmChat Work subscription opt-in by tenant, account and rights epoch",
+      "draft": true,
+      "head": "review/atlas-one-consent-scope-fence-20261123",
+      "headSha": "c27456a7ddc74973725d8a0aab30ee2d261e3a56",
+      "base": "review/atlas-one-v2-civilizational-bridge-20261123",
+      "baseSha": "2afed67a1384c99334f7a5f2d56be71c372e56dd",
+      "parent": 16,
+      "relation": "PARENT_MOVED",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/17"
+    },
+    {
+      "number": 18,
+      "title": "DRAFT: native Work-search data snapshots and verified receipts",
+      "draft": true,
+      "head": "feature/atlas-one-v2-fullbody-work-search-20261123",
+      "headSha": "fc5abc03272ded20c6ba542ca818234a12780af2",
+      "base": "rewrite/atlas-one-v2-openai-native-20261122",
+      "baseSha": "8310db76277bb3860fdfde3c08d66bb20e43b23d",
+      "parent": 8,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/18"
+    },
+    {
+      "number": 19,
+      "title": "DRAFT: Atlas Work Burst — parallel local engineering within one Macroturn",
+      "draft": true,
+      "head": "feat/atlas-whole-burst-parallel-local-20261123",
+      "headSha": "892a38733344627e98d43f438e943ec9feedd5c7",
+      "base": "review/atlas-one-v2-civilizational-bridge-20261123",
+      "baseSha": "2afed67a1384c99334f7a5f2d56be71c372e56dd",
+      "parent": 16,
+      "relation": "PARENT_MOVED",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/19"
+    },
+    {
+      "number": 21,
+      "title": "DRAFT: Kettlefern 100→1,000 compounding local evolution atop Atlas Work Burst",
+      "draft": true,
+      "head": "feat/kettlefern-compound-cascade-1100-20261123",
+      "headSha": "7b4fdd7419fb1bc450d65b4f252eae5321d5cbb3",
+      "base": "feat/atlas-whole-burst-parallel-local-20261123",
+      "baseSha": "892a38733344627e98d43f438e943ec9feedd5c7",
+      "parent": 19,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/21"
+    },
+    {
+      "number": 22,
+      "title": "DRAFT: Atlas Whole 144 × 12 — Work compounding + evidence-gated specialties",
+      "draft": true,
+      "head": "review/atlas-whole144-1728-20261123-fieldlark",
+      "headSha": "42d6240980d2055dcd15f25a9b660d5d0782dc7e",
+      "base": "feat/atlas-whole-burst-parallel-local-20261123",
+      "baseSha": "892a38733344627e98d43f438e943ec9feedd5c7",
+      "parent": 19,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/22"
+    },
+    {
+      "number": 23,
+      "title": "DRAFT: Atlas NEXT144 source-bound civilizational experiments + Ariadne sphere-role fix",
+      "draft": true,
+      "head": "review/atlas-one-next144-source-lattice-20261123",
+      "headSha": "3f1b3143bb29df7a0bbce45ddd40a1ed772ce76a",
+      "base": "review/atlas-one-v2-civilizational-bridge-20261123",
+      "baseSha": "2afed67a1384c99334f7a5f2d56be71c372e56dd",
+      "parent": 16,
+      "relation": "PARENT_MOVED",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/23"
+    },
+    {
+      "number": 24,
+      "title": "DRAFT R2: 1,100 source-corrected adversarial symbiosis routes across Ariadne 1,728",
+      "draft": true,
+      "head": "feat/kettlefern-1728-symbiosis-adversarial-code-1100-20261123",
+      "headSha": "1045c8f7b9a8e5fc6e058366d5ce1ee97f4ce4a1",
+      "base": "feat/kettlefern-compound-cascade-1100-20261123",
+      "baseSha": "7b4fdd7419fb1bc450d65b4f252eae5321d5cbb3",
+      "parent": 21,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/24"
+    },
+    {
+      "number": 25,
+      "title": "Draft: complete 1728 × 144 Ariadne civilization source circuit for Atlas ONE v2",
+      "draft": true,
+      "head": "feature/atlas-one-v2-civilization-circuit-1728-20261123",
+      "headSha": "93fb68c47a0550e79e83a0b2e1ff2d25c2ccb35b",
+      "base": "feature/atlas-one-v2-fullbody-work-search-20261123",
+      "baseSha": "9372bb66a01fa90701a3cead88a576b88822c4aa",
+      "parent": 18,
+      "relation": "PARENT_MOVED",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/25"
+    },
+    {
+      "number": 26,
+      "title": "DRAFT: add Iron Empire source-only 1728-node Work circuit to Atlas ONE",
+      "draft": true,
+      "head": "review/atlas-one-iron-empire-r08-1728-20261123",
+      "headSha": "fb32de834e1d82c97e9dfa0fe7ee10362835c74e",
+      "base": "review/atlas-one-next144-source-lattice-20261123",
+      "baseSha": "3f1b3143bb29df7a0bbce45ddd40a1ed772ce76a",
+      "parent": 23,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/26"
+    },
+    {
+      "number": 27,
+      "title": "DRAFT R07: source-pin 1,728 civilization proposals into 1,248 Work Burst reviews",
+      "draft": true,
+      "head": "feat/kettlefern-r07-workburst-source-bridge-20261123",
+      "headSha": "d80b12e28bd51b1f6ef59ba732d43fa8a2e9cfd7",
+      "base": "feat/kettlefern-1728-symbiosis-adversarial-code-1100-20261123",
+      "baseSha": "1045c8f7b9a8e5fc6e058366d5ce1ee97f4ce4a1",
+      "parent": 24,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/27"
+    },
+    {
+      "number": 28,
+      "title": "DRAFT: Ariadne 1,728 HSN OpenAlex/arXiv research routing + Iron Empire continuity",
+      "draft": true,
+      "head": "review/atlas-ariadne-literature-openalex-arxiv-v09-20261123",
+      "headSha": "996326c4531b5b510399144eb6546369a28e86b8",
+      "base": "review/atlas-whole144-1728-20261123-fieldlark",
+      "baseSha": "92af435ae1cffc5c95509b93960fff0de88c3c14",
+      "parent": 22,
+      "relation": "PARENT_MOVED",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/28"
+    },
+    {
+      "number": 29,
+      "title": "DRAFT: Ariadne R08 OpenAlex/arXiv offline research port (zero live provider calls)",
+      "draft": true,
+      "head": "review/ariadne-r08-openalex-arxiv-research-port-20261123",
+      "headSha": "245c048dc9685a44bf46b1ca190df750a7cb6c61",
+      "base": "review/atlas-one-next144-source-lattice-20261123",
+      "baseSha": "3f1b3143bb29df7a0bbce45ddd40a1ed772ce76a",
+      "parent": 23,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/29"
+    },
+    {
+      "number": 30,
+      "title": "DRAFT R09: Twelvefold 12×1728 source-only SwarmChat/Atlas/Ariadne/Iron Work port",
+      "draft": true,
+      "head": "review/twelvefold-r09-source-only-work-port-20261123",
+      "headSha": "17fbad874bfd05a828040bb9612d89b69966edff",
+      "base": "feature/atlas-one-v2-civilization-circuit-1728-20261123",
+      "baseSha": "95f082273329241e9340b95c04de1c86a4fca823",
+      "parent": 25,
+      "relation": "PARENT_MOVED",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/30"
+    },
+    {
+      "number": 31,
+      "title": "DRAFT R09–R20: twelve-source-root cascades into existing Atlas ONE Work Burst",
+      "draft": true,
+      "head": "review/atlas-r09-r20-cascade12-four-system-20261123",
+      "headSha": "741a3c6ec249a4913e86423c96042ca49ad5c8c6",
+      "base": "feat/kettlefern-r07-workburst-source-bridge-20261123",
+      "baseSha": "d80b12e28bd51b1f6ef59ba732d43fa8a2e9cfd7",
+      "parent": 27,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/31"
+    },
+    {
+      "number": 32,
+      "title": "Add twelve-pass evolution and automatic four-system local integration",
+      "draft": true,
+      "head": "feat/cupwake-twelve-pass-evolution-20261123",
+      "headSha": "c38a9298f9706447dd446f9460470f29c18be3a2",
+      "base": "feat/kettlefern-r07-workburst-source-bridge-20261123",
+      "baseSha": "d80b12e28bd51b1f6ef59ba732d43fa8a2e9cfd7",
+      "parent": 27,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/32"
+    },
+    {
+      "number": 33,
+      "title": "DRAFT R2: Atlas Telescope 12 × 1,728 source-bound cascading engine",
+      "draft": true,
+      "head": "feat/kettlefern-telescope-12-rounds-1728-20261123",
+      "headSha": "6afb3c250b4e632c09721727b30711cbaeebff7d",
+      "base": "feat/kettlefern-r07-workburst-source-bridge-20261123",
+      "baseSha": "d80b12e28bd51b1f6ef59ba732d43fa8a2e9cfd7",
+      "parent": 27,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/33"
+    },
+    {
+      "number": 34,
+      "title": "DRAFT: R09–R20 Twelvefold cascading Atlas/Ariadne/SwarmChat/Iron Empire engine",
+      "draft": true,
+      "head": "review/atlas-one-twelvefold-r09-r20-20261123",
+      "headSha": "4ee2090c68093e4c3ac9fe6e5f50ab6608e0017e",
+      "base": "review/atlas-one-iron-empire-r08-1728-20261123",
+      "baseSha": "fb32de834e1d82c97e9dfa0fe7ee10362835c74e",
+      "parent": 26,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/34"
+    },
+    {
+      "number": 35,
+      "title": "DRAFT: Ariadne R10 Wikimedia evidence intake + full OpenAlex crosswalk (12 passes)",
+      "draft": true,
+      "head": "review/atlas-ariadne-wikimedia-r10-12pass-20261123",
+      "headSha": "632bc5b42b079738a4a2559d7e66493129967026",
+      "base": "review/atlas-ariadne-literature-openalex-arxiv-v09-20261123",
+      "baseSha": "3103e98c1766c042c93657bf52134c9921def478",
+      "parent": 28,
+      "relation": "PARENT_MOVED",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/35"
+    },
+    {
+      "number": 36,
+      "title": "DRAFT R10 Sphere-145: source-pinned 144-perspective inverted index, local 120–147× acceleration",
+      "draft": true,
+      "head": "review/sphere145-indexed-perspective-20261123",
+      "headSha": "0b04f2234ad31f4fc207b87dca217c39d45a42f9",
+      "base": "review/twelvefold-r09-source-only-work-port-20261123",
+      "baseSha": "17fbad874bfd05a828040bb9612d89b69966edff",
+      "parent": 30,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/36"
+    },
+    {
+      "number": 37,
+      "title": "Draft: SWARMCAST v36 R07 Whiteboard retry/source-trail QA + independent Bell baseline",
+      "draft": true,
+      "head": "feature/swarmcast-v36-r07-qa-20261123",
+      "headSha": "63f87a9a266c19a8f251c02d309f3f1866d1e6d3",
+      "base": "feat/kettlefern-r07-workburst-source-bridge-20261123",
+      "baseSha": "d80b12e28bd51b1f6ef59ba732d43fa8a2e9cfd7",
+      "parent": 27,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/37"
+    },
+    {
+      "number": 38,
+      "title": "R11 Sphere-145: KG8/GF7 glyph memory, 144 correlated perspectives and source-locked recall",
+      "draft": false,
+      "head": "review/sphere145-glyph-memory-r11-20261123",
+      "headSha": "1debbfd19ff0d3245f6d34546d9ee275a0924327",
+      "base": "review/sphere145-indexed-perspective-20261123",
+      "baseSha": "0b04f2234ad31f4fc207b87dca217c39d45a42f9",
+      "parent": 36,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/38"
+    },
+    {
+      "number": 39,
+      "title": "Draft: integrate META145 glyph/cymatic memory into single Atlas ONE v2 host adapter",
+      "draft": true,
+      "head": "feature/meta145-glyph-memory-atlas-v2-20261123",
+      "headSha": "2bd71baa6792b27d9fc5bd59bc8337d1e8020a7c",
+      "base": "feature/atlas-one-v2-civilization-circuit-1728-20261123",
+      "baseSha": "93fb68c47a0550e79e83a0b2e1ff2d25c2ccb35b",
+      "parent": 25,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/39"
+    },
+    {
+      "number": 42,
+      "title": "Draft: Atlas ONE Civilization Unified — 12 functional modules, 144 executed Spheres, 1728 original nodes",
+      "draft": true,
+      "head": "feature/atlas-civilization-functional-12x144x1728-20261123",
+      "headSha": "fc74dd5a6c744bed4a7b454762936f93ca45bb8f",
+      "base": "feature/meta145-glyph-memory-atlas-v2-20261123",
+      "baseSha": "2bd71baa6792b27d9fc5bd59bc8337d1e8020a7c",
+      "parent": 39,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/42"
+    },
+    {
+      "number": 44,
+      "title": "DRAFT: Atlas 1728 merge gate v2.1 — source parity, H08 isolation, all-port review",
+      "draft": true,
+      "head": "review/atlas-civilization-1728-merge-gate-v21-20261123",
+      "headSha": "8e7e8838042635b7522e41eb2c9531e023b54a82",
+      "base": "feature/atlas-civilization-functional-12x144x1728-20261123",
+      "baseSha": "fc74dd5a6c744bed4a7b454762936f93ca45bb8f",
+      "parent": 42,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/44"
+    },
+    {
+      "number": 45,
+      "title": "feat(meta145): verified Excellence adapter and guarded HTTP preview (draft)",
+      "draft": true,
+      "head": "work/meta145-native-source-port-20261123",
+      "headSha": "eb5335c83535b72b231e51df89afd6cf7a2e7a8c",
+      "base": "main",
+      "baseSha": "389965f3aaa90c99815f8c727836ca342ef7f313",
+      "parent": null,
+      "relation": "MAIN_MOVED",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/45"
+    },
+    {
+      "number": 46,
+      "title": "DRAFT: Ariadne 1728 synthetic strategy META145 import port (source-only)",
+      "draft": true,
+      "head": "review/ariadne-meta145-strategy-port-20261123",
+      "headSha": "3e86f42d953f1aea7a266e8e1637c64478a1a851",
+      "base": "review/atlas-civilization-1728-merge-gate-v21-20261123",
+      "baseSha": "8e7e8838042635b7522e41eb2c9531e023b54a82",
+      "parent": 44,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/46"
+    },
+    {
+      "number": 47,
+      "title": "DRAFT: R13 strict META145 synthetic receipt digest shape",
+      "draft": true,
+      "head": "review/r13-meta145-digest-shape-20261124",
+      "headSha": "a341c180aeea5431179f804f0dbbf9ec82c55cc7",
+      "base": "review/ariadne-meta145-strategy-port-20261123",
+      "baseSha": "3e86f42d953f1aea7a266e8e1637c64478a1a851",
+      "parent": 46,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/47"
+    },
+    {
+      "number": 48,
+      "title": "DRAFT: twenty Ariadne invention labs + 69k synthetic checks for META145",
+      "draft": true,
+      "head": "review/atlas-twenty-invention-labs-v01-20261123",
+      "headSha": "42f2333f95a7cc16dec23a5efd704d9633e97bd2",
+      "base": "review/ariadne-meta145-strategy-port-20261123",
+      "baseSha": "3e86f42d953f1aea7a266e8e1637c64478a1a851",
+      "parent": 46,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/48"
+    },
+    {
+      "number": 49,
+      "title": "DRAFT: Ariadne 21×20 symbiotic mesh, 420 extensions + offline Lantern Ferry",
+      "draft": true,
+      "head": "review/ariadne-symbiosis-21x20-420-20261123",
+      "headSha": "9277a673ef86df4c4671fc612c9b5e6e94070468",
+      "base": "review/atlas-twenty-invention-labs-v01-20261123",
+      "baseSha": "42f2333f95a7cc16dec23a5efd704d9633e97bd2",
+      "parent": 48,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/49"
+    },
+    {
+      "number": 51,
+      "title": "DRAFT: Ariadne 1728² × 1728-year synthetic cascade, META145 feedback and adaptive mutation",
+      "draft": true,
+      "head": "review/ariadne-v3-horizon-1728x1728-meta145-20261123",
+      "headSha": "bbcb5d22eeda9ac359c92e235cfaf801767c2bf2",
+      "base": "review/ariadne-symbiosis-21x20-420-20261123",
+      "baseSha": "9277a673ef86df4c4671fc612c9b5e6e94070468",
+      "parent": 49,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/51"
+    },
+    {
+      "number": 52,
+      "title": "DRAFT: Ariadne v4 partial-observation 1728² synthesis, ONE Build review gate and fictional Ferry",
+      "draft": true,
+      "head": "review/ariadne-v4-partial-feedback-work-graft-20261123",
+      "headSha": "aaed94dce2f09587b84060ab349fe9d7d21a9882",
+      "base": "review/ariadne-v3-horizon-1728x1728-meta145-20261123",
+      "baseSha": "bbcb5d22eeda9ac359c92e235cfaf801767c2bf2",
+      "parent": 51,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/52"
+    },
+    {
+      "number": 54,
+      "title": "feat(atlas): 1,728 source-bound vertical slices with 144/12/META145 proof (draft)",
+      "draft": true,
+      "head": "work/atlas-vertical-1728-e2e-v09-20261123",
+      "headSha": "2b0437b98e427882d78f57685ee58de57d7caf22",
+      "base": "main",
+      "baseSha": "f4e64c1f22babeb600cc87cd8f2806172390ca5f",
+      "parent": null,
+      "relation": "MAIN_MOVED",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/54"
+    },
+    {
+      "number": 55,
+      "title": "feat(atlas): 180-year 1728→144→12→META145 source-pinned synthesis (draft)",
+      "draft": true,
+      "head": "work/atlas-hsn180-multiscale-v10-20261123",
+      "headSha": "771e5911da825e4430ef517b38ab8d0885e4b329",
+      "base": "work/atlas-vertical-1728-e2e-v09-20261123",
+      "baseSha": "2b0437b98e427882d78f57685ee58de57d7caf22",
+      "parent": 54,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/55"
+    },
+    {
+      "number": 58,
+      "title": "DRAFT MICA neural evidence: postrank, source-use rights and corpus coverage review",
+      "draft": true,
+      "head": "review/mica-neural-postrank-evaluation-20261124",
+      "headSha": "07d8bf84b0d27a567027680fd828bea334fa6f4b",
+      "base": "main",
+      "baseSha": "ce68099a3698c745228b80ff1713bfb0e734d6ea",
+      "parent": null,
+      "relation": "MAIN_EXACT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/58"
+    },
+    {
+      "number": 59,
+      "title": "DRAFT: Neural META145 source/rights evidence sidecar + 1,728 strategy validation",
+      "draft": true,
+      "head": "review/atlas-neural-meta145-evidence-r01-20261124",
+      "headSha": "d13d04b9e7580118a1412da01a98b624f4407087",
+      "base": "review/atlas-civilization-1728-merge-gate-v21-20261123",
+      "baseSha": "8e7e8838042635b7522e41eb2c9531e023b54a82",
+      "parent": 44,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/59"
+    },
+    {
+      "number": 60,
+      "title": "DRAFT: Neural META145 peer15 — identity hardening and split/return regression suite",
+      "draft": true,
+      "head": "review/atlas-neural-peer15-hardening-20261124",
+      "headSha": "74689e0d03e2ba8e3695bd00b376177967195225",
+      "base": "review/atlas-neural-meta145-evidence-r01-20261124",
+      "baseSha": "d13d04b9e7580118a1412da01a98b624f4407087",
+      "parent": 59,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/60"
+    },
+    {
+      "number": 61,
+      "title": "DRAFT: Compose neural-first Atlas Work Learning and purpose-safe evidence gates",
+      "draft": true,
+      "head": "review/atlas-work-learning-neural-composed-r02-20261124",
+      "headSha": "e610aee6a3d0809a6b4dda6c52a141fd9b241cd4",
+      "base": "review/atlas-neural-peer15-hardening-20261124",
+      "baseSha": "74689e0d03e2ba8e3695bd00b376177967195225",
+      "parent": 60,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/61"
+    },
+    {
+      "number": 62,
+      "title": "DRAFT: Atlas ONE unified neural fabric + 144 complementary OSS capabilities",
+      "draft": true,
+      "head": "review/atlas-neuro-oss-144-native-forge-20261124",
+      "headSha": "bea18c77c07108b931b2c3fff5c41a1eea14f079",
+      "base": "main",
+      "baseSha": "ce68099a3698c745228b80ff1713bfb0e734d6ea",
+      "parent": null,
+      "relation": "MAIN_EXACT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/62"
+    },
+    {
+      "number": 63,
+      "title": "[Draft, depends on #62] Add OSS144 catalog and five optional native modules",
+      "draft": true,
+      "head": "review/gf9-oss144-native-additions-20261124",
+      "headSha": "2bd3201ec20e33dd7745cdbf4162a143d8a12b71",
+      "base": "review/atlas-neuro-oss-144-native-forge-20261124",
+      "baseSha": "da3e753ba9d5a1f49d7bfc78dad51477ad887123",
+      "parent": 62,
+      "relation": "PARENT_MOVED",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/63"
+    },
+    {
+      "number": 64,
+      "title": "Recover exact Unified144 numerical sources; hold full integration",
+      "draft": true,
+      "head": "review/unified144-numeric-recovery-20261124",
+      "headSha": "dfc710d4b6a74ee8c3e4cd727be8ecb236ca09bd",
+      "base": "review/gf9-oss144-native-additions-20261124",
+      "baseSha": "2bd3201ec20e33dd7745cdbf4162a143d8a12b71",
+      "parent": 63,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/64"
+    },
+    {
+      "number": 65,
+      "title": "DRAFT: fail-closed required evidence closure review for shared Atlas core",
+      "draft": true,
+      "head": "kestrelglass/required-closure-gate-20261124",
+      "headSha": "8b7ad6cea520659b08974541ca6ccb164443cae1",
+      "base": "main",
+      "baseSha": "ce68099a3698c745228b80ff1713bfb0e734d6ea",
+      "parent": null,
+      "relation": "MAIN_EXACT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/65"
+    },
+    {
+      "number": 66,
+      "title": "DRAFT: independent Atlas 12×12×12 clean-sheet geometry kernel + A/B/C synthesis",
+      "draft": true,
+      "head": "kestrelglass/geometry-clean-sheet-r0-20261124",
+      "headSha": "667af46e52155254f8a28f74f45bfab6c47ceadd",
+      "base": "main",
+      "baseSha": "ce68099a3698c745228b80ff1713bfb0e734d6ea",
+      "parent": null,
+      "relation": "MAIN_EXACT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/66"
+    },
+    {
+      "number": 67,
+      "title": "DRAFT: Atlas Geometry ONE R38 — clean-sheet 12³ unified fabric for inspection",
+      "draft": true,
+      "head": "review/atlas-geometry-one-clean-sheet-r38-20261124",
+      "headSha": "348b28a09287ba5c47fa8ad470ec97a5b35d19cd",
+      "base": "main",
+      "baseSha": "ce68099a3698c745228b80ff1713bfb0e734d6ea",
+      "parent": null,
+      "relation": "MAIN_EXACT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/67"
+    },
+    {
+      "number": 68,
+      "title": "DRAFT: Indra R34 — cherry-pick PR67 geometric ports + PR65 closure into PR66 one-frame core",
+      "draft": true,
+      "head": "review/indra-geometry-convergence-r34-20261124",
+      "headSha": "66842094e605e03402c7fbef8cf6ccfa70adf544",
+      "base": "kestrelglass/geometry-clean-sheet-r0-20261124",
+      "baseSha": "530dbfc67dd280711cc0fa6d75db4cd161a4a354",
+      "parent": 66,
+      "relation": "PARENT_MOVED",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/68"
+    },
+    {
+      "number": 69,
+      "title": "DRAFT: Omega4 peer-review sidecar for existing Geometry ONE frame",
+      "draft": true,
+      "head": "review/atlas-omega4-peer-federation-20261124",
+      "headSha": "6f2784db62e073a003aa130ead0cff57fe850be8",
+      "base": "review/atlas-geometry-one-clean-sheet-r38-20261124",
+      "baseSha": "348b28a09287ba5c47fa8ad470ec97a5b35d19cd",
+      "parent": 67,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/69"
+    },
+    {
+      "number": 70,
+      "title": "DRAFT: Indra Geometry Convergence R03 — exact PR65/66/68/69/71 cherry-picks + full-frame custody",
+      "draft": true,
+      "head": "review/atlas-indra-peer-convergence-r01-20261124",
+      "headSha": "a0c4854d756a469196a696ee73ceb86a35840f38",
+      "base": "review/atlas-geometry-one-clean-sheet-r38-20261124",
+      "baseSha": "348b28a09287ba5c47fa8ad470ec97a5b35d19cd",
+      "parent": 67,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/70"
+    },
+    {
+      "number": 71,
+      "title": "DRAFT: Geometree R12 — full-frame pointer/Yijing source integration on PR70",
+      "draft": true,
+      "head": "review/atlas-geometree-yijing-r11-20261124",
+      "headSha": "8009c5995f2fe35200c1e0bbb63928855aee08af",
+      "base": "review/atlas-indra-peer-convergence-r01-20261124",
+      "baseSha": "a0c4854d756a469196a696ee73ceb86a35840f38",
+      "parent": 70,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/71"
+    },
+    {
+      "number": 72,
+      "title": "DRAFT: Ω5 bind PR69 peer review to PR70/71 full 1,728-score frame",
+      "draft": true,
+      "head": "review/atlas-omega5-peer-frame-integration-20261124",
+      "headSha": "52974626c6e122faa19e819d917dceeacfc855fb",
+      "base": "review/atlas-geometree-yijing-r11-20261124",
+      "baseSha": "40cb8bb5ff0ff04752ca00d27146a1ea5efc68dc",
+      "parent": 71,
+      "relation": "PARENT_MOVED",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/72"
+    },
+    {
+      "number": 73,
+      "title": "DRAFT: Indra R35 — one binary-score frame for PR66/67, strict HSN roles, version-safe convergence",
+      "draft": true,
+      "head": "review/atlas-indra-dual-frame-r35-20261124",
+      "headSha": "783b1cbc74dd8b13d9d2ff5bb1d1a4b11277bdff",
+      "base": "review/atlas-geometree-yijing-r11-20261124",
+      "baseSha": "40cb8bb5ff0ff04752ca00d27146a1ea5efc68dc",
+      "parent": 71,
+      "relation": "PARENT_MOVED",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/73"
+    },
+    {
+      "number": 74,
+      "title": "DRAFT: Ω6 integrate R12 pointer + R35 dual issuance + Ω5 on one Atlas frame",
+      "draft": true,
+      "head": "review/atlas-omega6-one-frame-peer-union-20261124",
+      "headSha": "14ced1b2e3184f9074eee40844cce1f78f7a2641",
+      "base": "review/atlas-indra-peer-convergence-r01-20261124",
+      "baseSha": "a0c4854d756a469196a696ee73ceb86a35840f38",
+      "parent": 70,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/74"
+    },
+    {
+      "number": 75,
+      "title": "DRAFT: integrate 319 peer source files under one Atlas 12×12×12 neural-frame review",
+      "draft": true,
+      "head": "review/atlas-one-geometree-all-peers-r01-20261124",
+      "headSha": "e2b6e0912d00037539391fe179d97095a953d90f",
+      "base": "review/atlas-geometree-yijing-r11-20261124",
+      "baseSha": "8009c5995f2fe35200c1e0bbb63928855aee08af",
+      "parent": 71,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/75"
+    },
+    {
+      "number": 76,
+      "title": "DRAFT: R13 strict score-frame capture for consolidated Geometree Omega6",
+      "draft": true,
+      "head": "review/atlas-r13-strict-score-capture-pr74-20261124",
+      "headSha": "f1beb1d230cb049c4dfd76bad1da94e60650c346",
+      "base": "review/atlas-omega6-one-frame-peer-union-20261124",
+      "baseSha": "14ced1b2e3184f9074eee40844cce1f78f7a2641",
+      "parent": 74,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/76"
+    },
+    {
+      "number": 77,
+      "title": "DRAFT: Atlas Ω7 Indra’s Hearth — geometry-native home atop 319-peer convergence",
+      "draft": true,
+      "head": "review/atlas-indras-hearth-omega7-20261124",
+      "headSha": "22ca464408a3668eade3f49671291f25f2e30dc3",
+      "base": "review/atlas-one-geometree-all-peers-r01-20261124",
+      "baseSha": "e2b6e0912d00037539391fe179d97095a953d90f",
+      "parent": 75,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/77"
+    },
+    {
+      "number": 78,
+      "title": "DRAFT: Atlas Home R02 — canonical 12×12×12, shared core, safe return",
+      "draft": true,
+      "head": "review/atlas-home-one-geometree-r01-20261124",
+      "headSha": "388b711eb0e02e4e9a2af42a7b1472db1ea48e99",
+      "base": "review/atlas-one-geometree-all-peers-r01-20261124",
+      "baseSha": "e2b6e0912d00037539391fe179d97095a953d90f",
+      "parent": 75,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/78"
+    },
+    {
+      "number": 79,
+      "title": "DRAFT: Foundry R37 — 1,728 exact-source HSN work-order compiler, separate engineering namespace",
+      "draft": true,
+      "head": "review/atlas-indra-foundry1728-r37-20261125",
+      "headSha": "0832a9ef25c2745300e2f941b435e25244e5ae32",
+      "base": "review/atlas-indra-dual-frame-r35-20261124",
+      "baseSha": "783b1cbc74dd8b13d9d2ff5bb1d1a4b11277bdff",
+      "parent": 73,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/79"
+    },
+    {
+      "number": 80,
+      "title": "DRAFT: Atlas Foundry 1728 — exact-source work orders, Merkle proofs, and Hearth integration",
+      "draft": true,
+      "head": "review/atlas-foundry-1728-workorder-ledger-20261124",
+      "headSha": "44ce447559ddb6addd42037fa881e8495794a1b5",
+      "base": "review/atlas-indras-hearth-omega7-20261124",
+      "baseSha": "22ca464408a3668eade3f49671291f25f2e30dc3",
+      "parent": 77,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/80"
+    },
+    {
+      "number": 81,
+      "title": "DRAFT: Atlas Native OS R03 — original kernel C capability/IPC prototype and 1728 source tests",
+      "draft": true,
+      "head": "review/atlas-os-native-source-r03-20261125",
+      "headSha": "e27ffa33cb43a73160e0a696d9676dd9eb596f60",
+      "base": "main",
+      "baseSha": "ce68099a3698c745228b80ff1713bfb0e734d6ea",
+      "parent": null,
+      "relation": "MAIN_EXACT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/81"
+    },
+    {
+      "number": 82,
+      "title": "DRAFT: Atlas Open Suite R02 — 44 curated + 19 staged peer candidates, native consent gate",
+      "draft": true,
+      "head": "review/atlas-open-suite-r01-20261125",
+      "headSha": "fee771e20d3643214ef3decb54fd3b50510097d3",
+      "base": "review/atlas-home-one-geometree-r01-20261124",
+      "baseSha": "388b711eb0e02e4e9a2af42a7b1472db1ea48e99",
+      "parent": 78,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/82"
+    },
+    {
+      "number": 83,
+      "title": "DRAFT: R53 read-only Atlas intent/M119 boundary — source-pinned local bridge and rollback gates",
+      "draft": true,
+      "head": "feature/r53-native-read-bridge-20261204",
+      "headSha": "30bf53c4ccd51a8a2f3c236954dca280a9002002",
+      "base": "main",
+      "baseSha": "ce68099a3698c745228b80ff1713bfb0e734d6ea",
+      "parent": null,
+      "relation": "MAIN_EXACT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/83"
+    },
+    {
+      "number": 84,
+      "title": "DRAFT: Foundry 1728 — verify canonical receipt positions before hash-chain acceptance",
+      "draft": true,
+      "head": "review/foundry-receipt-positions-859b18df",
+      "headSha": "859b18dfbacd3482b563537662bba0fb30bb6c9f",
+      "base": "review/atlas-foundry-1728-workorder-ledger-20261124",
+      "baseSha": "44ce447559ddb6addd42037fa881e8495794a1b5",
+      "parent": 80,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/84"
+    },
+    {
+      "number": 85,
+      "title": "DRAFT: R37 — distinguish absent owner sources from failed requested qualification",
+      "draft": true,
+      "head": "review/r37-source-qualification-4499fe2c",
+      "headSha": "4499fe2cf3993cb4320d8645f76917a3de9685b9",
+      "base": "review/atlas-indra-foundry1728-r37-20261125",
+      "baseSha": "0832a9ef25c2745300e2f941b435e25244e5ae32",
+      "parent": 79,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/85"
+    },
+    {
+      "number": 86,
+      "title": "DRAFT: Crown Jewel Shredder R03 — mandatory service Primacy + external source replay",
+      "draft": true,
+      "head": "feature/shredder-crown-review-r03-20261204",
+      "headSha": "d106fd9a4d37a7f96c5ac3df60855c01f42eda9d",
+      "base": "main",
+      "baseSha": "ce68099a3698c745228b80ff1713bfb0e734d6ea",
+      "parent": null,
+      "relation": "MAIN_EXACT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/86"
+    },
+    {
+      "number": 87,
+      "title": "DRAFT: Open Suite R02 crosswalk — explicit roster qualification in both Python modes",
+      "draft": true,
+      "head": "review/open-suite-crosswalk-qualification-b6358f94",
+      "headSha": "90f3cc68c57ccaffde89b16a1ad27bac47e3e9ed",
+      "base": "review/atlas-open-suite-r01-20261125",
+      "baseSha": "fee771e20d3643214ef3decb54fd3b50510097d3",
+      "parent": 82,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/87"
+    },
+    {
+      "number": 88,
+      "title": "DRAFT: Native R03 peer100 receipt qualification survives optimized Python",
+      "draft": true,
+      "head": "review/native-peer100-explicit-qualification-7761a233",
+      "headSha": "7ff08f5cc2117b604f1ad80ce22a726a3432c1fc",
+      "base": "review/atlas-os-native-source-r03-20261125",
+      "baseSha": "e27ffa33cb43a73160e0a696d9676dd9eb596f60",
+      "parent": 81,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/88"
+    },
+    {
+      "number": 89,
+      "title": "DRAFT: Crown R04 — bounded JSON decoding and typed refusal before publisher dispatch",
+      "draft": true,
+      "head": "review/crown-r04-bounded-wire-d106fd9a",
+      "headSha": "3af300a0022c1d5929c7b1b43b26ff6aa3f2a773",
+      "base": "feature/shredder-crown-review-r03-20261204",
+      "baseSha": "d106fd9a4d37a7f96c5ac3df60855c01f42eda9d",
+      "parent": 86,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/89"
+    },
+    {
+      "number": 90,
+      "title": "DRAFT: Crown R04 — reuse bounded decoding in independent archive readback",
+      "draft": true,
+      "head": "review/crown-readback-wire-3af300a0",
+      "headSha": "f1bdba98752db7614848589f330e7bf3afb89cb4",
+      "base": "review/crown-r04-bounded-wire-d106fd9a",
+      "baseSha": "3af300a0022c1d5929c7b1b43b26ff6aa3f2a773",
+      "parent": 89,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/90"
+    },
+    {
+      "number": 91,
+      "title": "DRAFT: Crown R04 — preserve typed source rows and receipt counts on readback",
+      "draft": true,
+      "head": "review/crown-typed-readback-f1bdba98",
+      "headSha": "d518803936842a962b9fb5e2b735df9ff4098802",
+      "base": "review/crown-readback-wire-3af300a0",
+      "baseSha": "f1bdba98752db7614848589f330e7bf3afb89cb4",
+      "parent": 90,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/91"
+    },
+    {
+      "number": 92,
+      "title": "DRAFT: Crown R04 — preserve exact decimal metadata in independent readback",
+      "draft": true,
+      "head": "review/crown-decimal-readback-d5188039",
+      "headSha": "b7948f3bd7447274595a4e504978f701adddaa44",
+      "base": "review/crown-typed-readback-f1bdba98",
+      "baseSha": "d518803936842a962b9fb5e2b735df9ff4098802",
+      "parent": 91,
+      "relation": "EXACT_OPEN_PARENT",
+      "url": "https://github.com/atlaslattice/Atlas-Intelligence/pull/92"
+    }
+  ],
+  "parentBeforeChildReviewOrder": [
+    1,
+    2,
+    4,
+    5,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    16,
+    17,
+    18,
+    19,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    42,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    51,
+    52,
+    54,
+    55,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91,
+    92
+  ],
+  "reviewFileSets": [
+    {
+      "number": 81,
+      "paths": [
+        "programs/atlas-os-native-r03/README_PUBLIC.md",
+        "programs/atlas-os-native-r03/contracts/native_control_plane.json",
+        "programs/atlas-os-native-r03/docs/ARCHITECTURE.md",
+        "programs/atlas-os-native-r03/docs/COMPLETE_COMPONENT_INTEGRATION_MATRIX.json",
+        "programs/atlas-os-native-r03/docs/PEER_100_LIVE_REVIEW.md",
+        "programs/atlas-os-native-r03/docs/TEST_BOUNDARIES.md",
+        "programs/atlas-os-native-r03/evidence/ELF_STATIC_REVIEW.json",
+        "programs/atlas-os-native-r03/evidence/META145.json",
+        "programs/atlas-os-native-r03/evidence/peer_100_result.json",
+        "programs/atlas-os-native-r03/src/aosk.c",
+        "programs/atlas-os-native-r03/src/aosk.h",
+        "programs/atlas-os-native-r03/tests/kernel_test.c",
+        "programs/atlas-os-native-r03/tests/peer_100_passes.c",
+        "programs/atlas-os-native-r03/tests/peer_gap_probes.c",
+        "programs/atlas-os-native-r03/tools/run_peer100.sh",
+        "programs/atlas-os-native-r03/tools/verify_peer100.py",
+        "programs/atlas-os-native-r04-oss/README.md",
+        "programs/atlas-os-native-r04-oss/catalog/apps_catalog.json",
+        "programs/atlas-os-native-r04-oss/docs/COMPONENT_INTEGRATION.md",
+        "programs/atlas-os-native-r04-oss/docs/OSS_FIRST_SECURITY_AND_IDENTITY.md",
+        "programs/atlas-os-native-r04-oss/docs/PEER_HANDOFF.md",
+        "programs/atlas-os-native-r04-oss/docs/PEER_R05_CROSSWALK.md",
+        "programs/atlas-os-native-r04-oss/receipts/R04_LOCAL_TEST_RECEIPT.json",
+        "programs/atlas-os-native-r04-oss/receipts/catalog_build.json",
+        "programs/atlas-os-native-r04-oss/src/atlas_appbridge.c",
+        "programs/atlas-os-native-r04-oss/src/atlas_appbridge.h",
+        "programs/atlas-os-native-r04-oss/src/atlas_appgate.c",
+        "programs/atlas-os-native-r04-oss/src/atlas_appgate.h",
+        "programs/atlas-os-native-r04-oss/tests/appgate_100.c",
+        "programs/atlas-os-native-r04-oss/tests/bridge_test.c",
+        "programs/atlas-os-native-r04-oss/tests/browser.py",
+        "programs/atlas-os-native-r04-oss/tests/crosswalk_test.py",
+        "programs/atlas-os-native-r04-oss/tests/verify_catalog.py",
+        "programs/atlas-os-native-r04-oss/tests/verify_wasm.mjs",
+        "programs/atlas-os-native-r04-oss/tools/build_catalog.py",
+        "programs/atlas-os-native-r04-oss/tools/build_ui.py",
+        "programs/atlas-os-native-r04-oss/tools/make_receipt.py",
+        "programs/atlas-os-native-r04-oss/tools/reconcile_catalogue.py",
+        "programs/atlas-os-native-r04-oss/tools/run_tests.sh"
+      ]
+    },
+    {
+      "number": 82,
+      "paths": [
+        "programs/atlas-home-r01/open-suite-r01/Makefile",
+        "programs/atlas-home-r01/open-suite-r01/README.md",
+        "programs/atlas-home-r01/open-suite-r01/data/assessment_144.json",
+        "programs/atlas-home-r01/open-suite-r01/data/catalog.json",
+        "programs/atlas-home-r01/open-suite-r01/data/peer_desktop55_crosswalk.json",
+        "programs/atlas-home-r01/open-suite-r01/docs/ARCHITECTURE.md",
+        "programs/atlas-home-r01/open-suite-r01/docs/PEER_DESKTOP_CONVERGENCE.md",
+        "programs/atlas-home-r01/open-suite-r01/docs/PROVENANCE_POLICY.md",
+        "programs/atlas-home-r01/open-suite-r01/docs/SOURCE_REFERENCES.json",
+        "programs/atlas-home-r01/open-suite-r01/evidence/SOURCE_MANIFEST.json",
+        "programs/atlas-home-r01/open-suite-r01/src/aos_open_suite.c",
+        "programs/atlas-home-r01/open-suite-r01/src/aos_open_suite.h",
+        "programs/atlas-home-r01/open-suite-r01/src/catalog_service.py",
+        "programs/atlas-home-r01/open-suite-r01/tests/test_browser.py",
+        "programs/atlas-home-r01/open-suite-r01/tests/test_c.c",
+        "programs/atlas-home-r01/open-suite-r01/tests/test_catalog.py",
+        "programs/atlas-home-r01/open-suite-r01/tests/test_peer_merge.py",
+        "programs/atlas-home-r01/open-suite-r01/tools_build_ui.py",
+        "programs/atlas-home-r01/open-suite-r01/tools_peer_reconcile.py",
+        "programs/atlas-home-r01/open-suite-r01/tools_release.py",
+        "programs/atlas-home-r01/open-suite-r01/tools_review_matrix.py",
+        "programs/atlas-home-r01/open-suite-r01/tools_seed.py",
+        "programs/atlas-home-r01/open-suite-r01/web/atlas-open-suite.html"
+      ]
+    },
+    {
+      "number": 83,
+      "paths": [
+        "programs/native-read-bridge-r53/LANES.json",
+        "programs/native-read-bridge-r53/README.md",
+        "programs/native-read-bridge-r53/REPLAY.sh",
+        "programs/native-read-bridge-r53/SOURCE_PINS.json",
+        "programs/native-read-bridge-r53/preview/app.js",
+        "programs/native-read-bridge-r53/preview/index.html",
+        "programs/native-read-bridge-r53/preview/server.py",
+        "programs/native-read-bridge-r53/src/atlas_bridge.py",
+        "programs/native-read-bridge-r53/tests/test_bridge.py",
+        "programs/native-read-bridge-r53/tests/test_preview.py"
+      ]
+    },
+    {
+      "number": 84,
+      "paths": [
+        "programs/atlas-one-all-peers-r01/foundry1728/tests/test_receipt_positions.py",
+        "programs/atlas-one-all-peers-r01/foundry1728/verify_receipts.py"
+      ]
+    },
+    {
+      "number": 85,
+      "paths": [
+        "programs/atlas-peer-convergence-r01/foundry1728/source-config.test.mjs",
+        "programs/atlas-peer-convergence-r01/foundry1728/source-map.test.mjs"
+      ]
+    },
+    {
+      "number": 86,
+      "paths": [
+        "programs/shredder-crown-review-r03/README.md",
+        "programs/shredder-crown-review-r03/SCOPE.json",
+        "programs/shredder-crown-review-r03/src/crown_primacy_r03.py",
+        "programs/shredder-crown-review-r03/src/publication_readback_r03.py",
+        "programs/shredder-crown-review-r03/tests/test_crown_primacy_r03.py",
+        "programs/shredder-crown-review-r03/tests/test_publication_readback_r03.py"
+      ]
+    },
+    {
+      "number": 87,
+      "paths": [
+        "programs/atlas-home-r01/open-suite-r01/tests/test_reconcile.py",
+        "programs/atlas-home-r01/open-suite-r01/tools_peer_reconcile.py"
+      ]
+    },
+    {
+      "number": 88,
+      "paths": [
+        "programs/atlas-os-native-r03/tests/test_verify_peer100.py",
+        "programs/atlas-os-native-r03/tools/verify_peer100.py"
+      ]
+    },
+    {
+      "number": 89,
+      "paths": [
+        "programs/shredder-crown-review-r03/src/crown_primacy_r03.py",
+        "programs/shredder-crown-review-r03/tests/test_wire_bounds.py"
+      ]
+    },
+    {
+      "number": 90,
+      "paths": [
+        "programs/shredder-crown-review-r03/src/publication_readback_r03.py",
+        "programs/shredder-crown-review-r03/tests/test_readback_wire_bounds.py"
+      ]
+    },
+    {
+      "number": 91,
+      "paths": [
+        "programs/shredder-crown-review-r03/src/publication_readback_r03.py",
+        "programs/shredder-crown-review-r03/tests/test_readback_typed_rows.py"
+      ]
+    },
+    {
+      "number": 92,
+      "paths": [
+        "programs/shredder-crown-review-r03/src/publication_readback_r03.py",
+        "programs/shredder-crown-review-r03/tests/test_readback_decimal.py"
+      ]
+    }
+  ],
+  "overlaps": [
+    {
+      "a": 81,
+      "b": 88,
+      "paths": [
+        "programs/atlas-os-native-r03/tools/verify_peer100.py"
+      ],
+      "disposition": "REVIEW_STACK_OR_CONFLICT_NOT_INDEPENDENT_MERGE"
+    },
+    {
+      "a": 82,
+      "b": 87,
+      "paths": [
+        "programs/atlas-home-r01/open-suite-r01/tools_peer_reconcile.py"
+      ],
+      "disposition": "REVIEW_STACK_OR_CONFLICT_NOT_INDEPENDENT_MERGE"
+    },
+    {
+      "a": 86,
+      "b": 89,
+      "paths": [
+        "programs/shredder-crown-review-r03/src/crown_primacy_r03.py"
+      ],
+      "disposition": "REVIEW_STACK_OR_CONFLICT_NOT_INDEPENDENT_MERGE"
+    },
+    {
+      "a": 86,
+      "b": 90,
+      "paths": [
+        "programs/shredder-crown-review-r03/src/publication_readback_r03.py"
+      ],
+      "disposition": "REVIEW_STACK_OR_CONFLICT_NOT_INDEPENDENT_MERGE"
+    },
+    {
+      "a": 86,
+      "b": 91,
+      "paths": [
+        "programs/shredder-crown-review-r03/src/publication_readback_r03.py"
+      ],
+      "disposition": "REVIEW_STACK_OR_CONFLICT_NOT_INDEPENDENT_MERGE"
+    },
+    {
+      "a": 86,
+      "b": 92,
+      "paths": [
+        "programs/shredder-crown-review-r03/src/publication_readback_r03.py"
+      ],
+      "disposition": "REVIEW_STACK_OR_CONFLICT_NOT_INDEPENDENT_MERGE"
+    },
+    {
+      "a": 90,
+      "b": 91,
+      "paths": [
+        "programs/shredder-crown-review-r03/src/publication_readback_r03.py"
+      ],
+      "disposition": "REVIEW_STACK_OR_CONFLICT_NOT_INDEPENDENT_MERGE"
+    },
+    {
+      "a": 90,
+      "b": 92,
+      "paths": [
+        "programs/shredder-crown-review-r03/src/publication_readback_r03.py"
+      ],
+      "disposition": "REVIEW_STACK_OR_CONFLICT_NOT_INDEPENDENT_MERGE"
+    },
+    {
+      "a": 91,
+      "b": 92,
+      "paths": [
+        "programs/shredder-crown-review-r03/src/publication_readback_r03.py"
+      ],
+      "disposition": "REVIEW_STACK_OR_CONFLICT_NOT_INDEPENDENT_MERGE"
+    }
+  ],
+  "holds": [
+    "No merge, retarget, close, approval, deployment, rights grant or native promotion.",
+    "PARENT_MOVED and MAIN_MOVED require fresh compare/actual ancestry and source review; branch base SHA difference alone is not a conflict.",
+    "Exact-parent matches are not mergeability or test evidence.",
+    "The 12 newest PR filename comparisons do not cover all 80 PR file sets.",
+    "A non-draft PR is not permission to merge.",
+    "No new runtime, registry or writer. Preserve all branches."
+  ],
+  "nextReview": [
+    "Resolve 19 SHA mismatches with source diffs; preserve parents and pins.",
+    "Review 12 fan-out parents for incompatible alternatives and cumulative duplicate changes.",
+    "Qualify complete Crown #86→89→90→91→92 stack, Native #81→88, and Open Suite #82→87 using existing owners and full archive/checkout tests.",
+    "Select one actual source-integrated Atlas build only after tests and owner review."
+  ]
+}
