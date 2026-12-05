@@ -5,6 +5,8 @@ Only checks trusted local output directories and independently pinned profile by
 """
 import hashlib
 import json
+import math
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 import re
 import zipfile
@@ -26,6 +28,19 @@ def _int_text(value):
     ensure(n<(1<<128),"HOLD_COUNT_OVERFLOW")
     return n
 
+def _bounded_decimal(token):
+    # Retain exact decimal values instead of rounding through binary64.
+    ensure(len(token)<=640,'HOLD_DECIMAL_BOUND')
+    try:
+        value=Decimal(token)
+        # Preserve the previous refusal of binary64 overflow.
+        ensure(value.is_finite() and math.isfinite(float(token)),'HOLD_INVALID_UNICODE')
+        ensure(abs(value.as_tuple().exponent)<=10000,'HOLD_DECIMAL_BOUND')
+    except (InvalidOperation,ValueError,OverflowError) as exc:
+        if isinstance(exc,PrimacyHold): raise
+        raise PrimacyHold('HOLD_DECIMAL_BOUND') from exc
+    return value
+
 def _strict_json(raw):
     # Caller retains bytes; same duplicate-key/Unicode boundary as R03 but
     # does not impose the small <=128KB quota on large source manifests.
@@ -40,11 +55,13 @@ def _strict_json(raw):
     try:
         src=raw.decode('utf-8','strict')
         _check_wire_depth(src)
-        o=json.loads(src,object_pairs_hook=pair,parse_constant=const,parse_int=_bounded_int)
+        o=json.loads(src,object_pairs_hook=pair,parse_constant=const,parse_int=_bounded_int,parse_float=_bounded_decimal)
     except RecursionError as e:raise PrimacyHold('HOLD_DEPTH') from e
     except (UnicodeError,json.JSONDecodeError) as e:raise PrimacyHold('HOLD_INVALID_WIRE') from e
     # UTF-8 round trip detects surrogates assembled from JSON escapes.
-    try:json.dumps(o,ensure_ascii=False,allow_nan=False).encode('utf8')
+    # Decimal tokens are bounded and finite; conversion to strings is solely
+    # for this throwaway Unicode check, never for comparison or publication.
+    try:json.dumps(o,ensure_ascii=False,allow_nan=False,default=str).encode('utf8')
     except RecursionError as e:raise PrimacyHold('HOLD_DEPTH') from e
     except (UnicodeError,ValueError) as e:raise PrimacyHold('HOLD_INVALID_UNICODE') from e
     return o
@@ -55,6 +72,8 @@ def _same_json(left,right):
         return left.keys()==right.keys() and all(_same_json(left[k],right[k]) for k in left)
     if type(left) is list:
         return len(left)==len(right) and all(_same_json(a,b) for a,b in zip(left,right))
+    if type(left) is Decimal:
+        return left==right and (not left.is_zero() or left.is_signed()==right.is_signed())
     return left==right
 
 def _same_row(candidate,row):
