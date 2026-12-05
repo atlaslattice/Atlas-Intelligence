@@ -38,12 +38,43 @@ def _pairs(pairs):
 def _no_constant(value):
     raise PrimacyHold("HOLD_NONFINITE_JSON")
 
+def _check_wire_depth(src):
+    # Bound container depth before invoking the recursive JSON decoder. Strings
+    # (including escaped quotes/backslashes) are not structural delimiters.
+    depth=0; quoted=False; escaped=False
+    for ch in src:
+        if quoted:
+            if escaped: escaped=False
+            elif ch=="\\": escaped=True
+            elif ch=='"': quoted=False
+        elif ch=='"': quoted=True
+        elif ch in "[{":
+            depth+=1
+            ensure(depth<=21,"HOLD_DEPTH")
+        elif ch in "]}": depth-=1
+    # The decoder still validates syntax, matching delimiters and escapes.
+
+
+def _bounded_int(token):
+    # No accepted review fields require large integers. Keep small integers
+    # compatible with the generic decoder and avoid runtime-dependent limits.
+    ensure(len(token.lstrip("-"))<=640,"HOLD_INTEGER_BOUND")
+    try:
+        return int(token)
+    except ValueError as exc:
+        raise PrimacyHold("HOLD_INTEGER_BOUND") from exc
+
+
 def _plain(raw):
     ensure(type(raw) is bytes and 0<len(raw)<=MAX_INPUT,"HOLD_RAW_INPUT_BOUND")
     try:
         src=raw.decode("utf-8",errors="strict")
         # Python's decoder refuses invalid UTF-8 and encoded surrogate sequences.
-        obj=json.loads(src,object_pairs_hook=_pairs,parse_constant=_no_constant)
+        _check_wire_depth(src)
+        obj=json.loads(src,object_pairs_hook=_pairs,parse_constant=_no_constant,
+                       parse_int=_bounded_int)
+    except RecursionError as exc:
+        raise PrimacyHold("HOLD_DEPTH") from exc
     except (UnicodeDecodeError,UnicodeEncodeError,json.JSONDecodeError) as exc:
         raise PrimacyHold("HOLD_INVALID_WIRE") from exc
     # Strings assembled from JSON escapes can contain unpaired surrogates.
