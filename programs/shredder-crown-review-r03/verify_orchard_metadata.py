@@ -135,6 +135,7 @@ def regular_snapshot(path, limit, reason, budget=None, *, dir_fd=None):
     try:
         before = os.fstat(fd)
         need(stat.S_ISREG(before.st_mode), 'REGULAR_FILE_REQUIRED')
+        need(before.st_nlink == 1, 'REGULAR_FILE_LINK_HOLD')
         # No body read on already-known oversize; sentinel catches growth.
         if budget is not None:
             need(before.st_size <= budget.remaining('wire'), 'AGGREGATE_WIRE_LIMIT')
@@ -142,6 +143,7 @@ def regular_snapshot(path, limit, reason, budget=None, *, dir_fd=None):
         with os.fdopen(fd, 'rb', closefd=False) as stream:
             raw = stream.read(cap + 1)
         after = os.fstat(fd)
+        need(after.st_nlink == 1, 'REGULAR_FILE_LINK_HOLD')
         if budget is not None:
             need(len(raw) <= budget.remaining('wire'), 'AGGREGATE_WIRE_LIMIT')
         need(len(raw) <= limit, reason)
