@@ -1,4 +1,4 @@
-"""Qualify positive integer roster identity and controlled row-shape denials."""
+"""Qualify canonical decimal roster identity and controlled row-shape denials."""
 import gzip
 import hashlib
 import json
@@ -45,7 +45,7 @@ class RosterIdentityTests(unittest.TestCase):
                 original = roster[i]
                 # Seven hashable but invalid IDs, two unhashable IDs,
                 # and three malformed row shapes. All must refuse before run acquisition.
-                invalid = [dict(original, id=v) for v in (False, True, 0, -i-1, i+0.5, str(1000+i), None, [], {})]
+                invalid = [dict(original, id=v) for v in (False, True, 0, -i-1, i+0.5, '0'+str(1000+i), None, [], {})]
                 invalid += [None, {k: v for k, v in original.items() if k != 'id'}, dict(original, repo=123)]
                 for j, row in enumerate(invalid):
                     write(i, row)
@@ -55,6 +55,13 @@ class RosterIdentityTests(unittest.TestCase):
                         self.assertEqual(read.call_count, 1)
                 write(i, dict(original, id=2000+i))
                 self.assertEqual(guard.verify(base)['metadata_roots'], 509)
+                write(i, dict(original, id=str(original['id'])))
+                self.assertEqual(guard.verify(base)['metadata_roots'], 509)
+                write(i, dict(original, id=str(roster[(i+1)%509]['id'])))
+                with patch.object(guard, 'read_metadata_snapshot', wraps=guard.read_metadata_snapshot) as read:
+                    with self.assertRaisesRegex(ValueError, '^ROSTER$'):
+                        guard.verify(base)
+                    self.assertEqual(read.call_count, 1)
                 write(i, original)
             self.assertEqual(guard.verify(base)['metadata_roots'], 509)
 

@@ -303,7 +303,9 @@ def _verify_pinned(roster_fd, work_fd, pins_fd, *, budget=None):
     for r in roster:
         need(type(r) is dict and type(r.get('repo')) is str, 'ROSTER_SHAPE')
         repo_id = r.get('id')
-        need(type(repo_id) is int and repo_id > 0, 'ROSTER_ID')
+        if type(repo_id) is int and repo_id > 0:
+            repo_id = str(repo_id)
+        need(type(repo_id) is str and re.fullmatch(r'[1-9][0-9]*', repo_id) is not None, 'ROSTER_ID')
         m = re.fullmatch(r'apple-oss-distributions/([A-Za-z0-9_][A-Za-z0-9_.-]*)', r['repo'])
         need(m is not None and r.get('visibility') == 'public' and repo_id not in ids, 'ROSTER')
         names.append(m[1]); ids.add(repo_id)
