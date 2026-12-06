@@ -274,9 +274,12 @@ def _verify_pinned(roster_fd, work_fd, pins_fd, *, budget=None):
     names = []
     ids = set()
     for r in roster:
+        need(type(r) is dict and type(r.get('repo')) is str, 'ROSTER_SHAPE')
+        repo_id = r.get('id')
+        need(type(repo_id) is int and repo_id > 0, 'ROSTER_ID')
         m = re.fullmatch(r'apple-oss-distributions/([A-Za-z0-9_][A-Za-z0-9_.-]*)', r['repo'])
-        need(m is not None and r['visibility'] == 'public' and r['id'] not in ids, 'ROSTER')
-        names.append(m[1]); ids.add(r['id'])
+        need(m is not None and r.get('visibility') == 'public' and repo_id not in ids, 'ROSTER')
+        names.append(m[1]); ids.add(repo_id)
     need(len(names) == len(set(n.casefold() for n in names)) == 509, 'ROSTER_COUNT')
     run = strict_loads(read_metadata_snapshot(Path('run.json'), limit=MAX_RUN_BYTES,
                                               reason='RUN_BYTES_LIMIT', budget=budget, dir_fd=work_fd))
