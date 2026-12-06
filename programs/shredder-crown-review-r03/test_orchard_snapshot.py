@@ -50,7 +50,7 @@ class OrchardSnapshotTests(unittest.TestCase):
                 write_receipt(i)
             write_run()
             self.assertEqual(guard.verify(base)['metadata_roots'], 509)
-            read_bytes = Path.read_bytes
+            read_snapshot = guard.read_ledger_snapshot
             for i in range(12):
                 target = pins/f'test{i}.paths.gz'
                 for j in range(12):
@@ -61,13 +61,14 @@ class OrchardSnapshotTests(unittest.TestCase):
                     write_run()
                     target.write_bytes(original)
 
-                    def swap(path):
-                        data = read_bytes(path)
+                    def swap(path, **kwargs):
+                        # Substitute only after the real bounded acquisition.
+                        data = read_snapshot(path, **kwargs)
                         if path == target:
                             path.write_bytes(replacement)
                         return data
 
-                    with self.subTest(row=i, variant=j), patch.object(Path, 'read_bytes', swap):
+                    with self.subTest(row=i, variant=j), patch.object(guard, 'read_ledger_snapshot', swap):
                         with self.assertRaisesRegex(ValueError, 'TREE_ROOT'):
                             guard.verify(base)
                     self.assertEqual(target.read_bytes(), replacement)
