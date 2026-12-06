@@ -14,7 +14,39 @@ def hex_id(v, n):
     return isinstance(v, str) and len(v) == n and re.fullmatch(r'[0-9a-f]+', v) is not None
 
 
+# Structural depth is independent of Git path depth and metadata byte caps.
+# This is a provisional review limit, not a runtime resource reservation.
+MAX_JSON_DEPTH = 64
+
+
+def check_json_depth(raw):
+    depth = 0
+    in_string = False
+    escaped_at = -1
+    for match in re.finditer(r'["\\{}\[\]]', raw):
+        token = match.group()
+        if in_string:
+            if match.start() == escaped_at:
+                continue
+            if token == '\\':
+                escaped_at = match.start() + 1
+            elif token == '"':
+                in_string = False
+        elif token == '"':
+            in_string = True
+        elif token in '[{':
+            depth += 1
+            need(depth <= MAX_JSON_DEPTH, 'JSON_DEPTH_LIMIT')
+        elif token in ']}':
+            depth = max(0, depth - 1)
+
+
 def strict_loads(raw):
+    # Match json.loads byte/BOM decoding before inspecting structure.
+    if isinstance(raw, (bytes, bytearray)):
+        raw = raw.decode(json.detect_encoding(raw), 'surrogatepass')
+    check_json_depth(raw)
+
     def unique_pairs(pairs):
         result = {}
         for key, value in pairs:
@@ -34,8 +66,12 @@ def strict_loads(raw):
              'UNREPRESENTABLE_JSON_FLOAT')
         return value
 
-    return json.loads(raw, object_pairs_hook=unique_pairs, parse_constant=invalid_constant,
-                      parse_float=finite_float)
+    try:
+        return json.loads(raw, object_pairs_hook=unique_pairs, parse_constant=invalid_constant,
+                          parse_float=finite_float)
+    except RecursionError as exc:
+        # A caller may lower its interpreter recursion budget. Fail closed.
+        raise ValueError('JSON_DEPTH_LIMIT') from exc
 
 
 # Review-only limits, not an authenticated resource reservation.  Count
