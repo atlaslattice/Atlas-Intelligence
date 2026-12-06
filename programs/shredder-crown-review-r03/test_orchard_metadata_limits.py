@@ -6,24 +6,24 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import Mock, patch
+from unittest.mock import patch
 
 import verify_orchard_metadata as guard
 
 
 class MetadataLimitTests(unittest.TestCase):
     def test_144_exact_and_over_limit_snapshots(self):
-        for reason in ('ROSTER_BYTES_LIMIT', 'RUN_BYTES_LIMIT', 'RECEIPT_BYTES'):
-            for size in range(1, 13):
-                for variant in range(4):
-                    raw = bytes([65 + variant]) * size
-                    with self.subTest(reason=reason, size=size, variant=variant):
-                        path = Mock()
-                        path.open.return_value = io.BytesIO(raw)
-                        self.assertEqual(guard.read_metadata_snapshot(path, limit=size, reason=reason), raw)
-                        path.open.return_value = io.BytesIO(raw)
-                        with self.assertRaisesRegex(ValueError, reason):
-                            guard.read_metadata_snapshot(path, limit=size-1, reason=reason)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'meta'
+            for reason in ('ROSTER_BYTES_LIMIT', 'RUN_BYTES_LIMIT', 'RECEIPT_BYTES'):
+                for size in range(1, 13):
+                    for variant in range(4):
+                        raw = bytes([65 + variant]) * size
+                        with self.subTest(reason=reason, size=size, variant=variant):
+                            path.write_bytes(raw)
+                            self.assertEqual(guard.read_metadata_snapshot(path, limit=size, reason=reason), raw)
+                            with self.assertRaisesRegex(ValueError, reason):
+                                guard.read_metadata_snapshot(path, limit=size-1, reason=reason)
 
     def test_single_probe_and_invalid_config(self):
         requests = []
@@ -31,19 +31,19 @@ class MetadataLimitTests(unittest.TestCase):
             def read(self, n=-1):
                 requests.append(n)
                 return super().read(n)
-        path = Mock()
-        path.open.return_value = RecordingStream(b'x' * 4096)
-        with self.assertRaisesRegex(ValueError, 'RUN_BYTES_LIMIT'):
-            guard.read_metadata_snapshot(path, limit=32, reason='RUN_BYTES_LIMIT')
-        self.assertEqual(requests, [33])
-        path.open.assert_called_once_with('rb')
-        path.reset_mock()
-        for bad in (True, -1, 1.5, None):
-            with self.assertRaisesRegex(ValueError, 'METADATA_LIMIT_CONFIG'):
-                guard.read_metadata_snapshot(path, limit=bad, reason='RUN_BYTES_LIMIT')
-        path.open.assert_not_called()
-        path.open.return_value = io.BytesIO(b'')
-        self.assertEqual(guard.read_metadata_snapshot(path, limit=0, reason='RUN_BYTES_LIMIT'), b'')
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'meta'
+            path.write_bytes(b'x' * 32)
+            with patch.object(guard.os, 'fdopen', return_value=RecordingStream(b'x' * 33)):
+                with self.assertRaisesRegex(ValueError, 'RUN_BYTES_LIMIT'):
+                    guard.read_metadata_snapshot(path, limit=32, reason='RUN_BYTES_LIMIT')
+            self.assertEqual(requests, [33])
+            with patch.object(guard.os, 'open', side_effect=AssertionError('opened')):
+                for bad in (True, -1, 1.5, None):
+                    with self.assertRaisesRegex(ValueError, 'METADATA_LIMIT_CONFIG'):
+                        guard.read_metadata_snapshot(path, limit=bad, reason='RUN_BYTES_LIMIT')
+            path.write_bytes(b'')
+            self.assertEqual(guard.read_metadata_snapshot(path, limit=0, reason='RUN_BYTES_LIMIT'), b'')
 
     def test_full_synthetic_roster_and_wired_limits(self):
         with tempfile.TemporaryDirectory() as tmp:
