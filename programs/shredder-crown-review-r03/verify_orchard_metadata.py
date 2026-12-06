@@ -264,7 +264,8 @@ def check_manifest_pin(raw, pin, reason):
         need(hashlib.sha256(raw).hexdigest() == pin, reason)
 
 
-def verify(base, *, budget=None, manifest_pins=None):
+def verify(base, *, budget=None, manifest_pins=None, evidence_report=False):
+    need(type(evidence_report) is bool, 'EVIDENCE_REPORT_CONFIG')
     manifest_pins = validate_manifest_pins(manifest_pins)
     # Pin the selected root and the three metadata directories before any body
     # read. Renaming/replacing their names cannot redirect subsequent reads.
@@ -282,7 +283,8 @@ def verify(base, *, budget=None, manifest_pins=None):
         roster = pin('r01', root)
         work = pin('work', root)
         pins = pin('pins', work)
-        return _verify_pinned(roster, work, pins, budget=budget, manifest_pins=manifest_pins)
+        return _verify_pinned(roster, work, pins, budget=budget, manifest_pins=manifest_pins,
+                              evidence_report=evidence_report)
 
 
 def validate_run(run, names):
@@ -310,7 +312,8 @@ def validate_run(run, names):
     return rows
 
 
-def _verify_pinned(roster_fd, work_fd, pins_fd, *, budget=None, manifest_pins=None):
+def _verify_pinned(roster_fd, work_fd, pins_fd, *, budget=None, manifest_pins=None,
+                   evidence_report=False):
     roster_pin, run_pin = manifest_pins if manifest_pins is not None else (None, None)
     # Candidate requires explicit finite budget for full review. Defaults are
     # calibrated only for the retained 509-root Apple roster, not global policy.
@@ -356,7 +359,17 @@ def _verify_pinned(roster_fd, work_fd, pins_fd, *, budget=None, manifest_pins=No
     for k, v in totals.items():
         need(type(run[k]) is int and v == run[k], 'TOTAL')
     need(run['release_eligible'] is False and all(type(run[k]) is int and run[k] == 0 for k in ('donor_executions', 'canonical_writes')), 'AUTHORITY')
-    return dict(metadata_roots=509, **totals, body_replay=False, release_eligible=False)
+    report = dict(metadata_roots=509, **totals, body_replay=False, release_eligible=False)
+    if evidence_report:
+        # Hash the same immutable bytes already verified, never reopen paths.
+        # A portable report distinguishes selected bytes from historical review.
+        report['manifest_evidence'] = dict(
+            schema='atlas.orchard.metadata-evidence/v1',
+            roster_sha256=hashlib.sha256(roster_raw).hexdigest(),
+            run_sha256=hashlib.sha256(run_raw).hexdigest(),
+            selection='CALLER_PINS_MATCHED' if manifest_pins is not None else 'UNANCHORED',
+            owner_authenticated=False, freshness_verified=False, attempt_authenticated=False)
+    return report
 
 
 def self_test():
@@ -384,6 +397,8 @@ def main(argv=None):
     parser.add_argument('--manifest-pins', nargs=2, action='append',
                         metavar=('ROSTER_SHA256', 'RUN_SHA256'),
                         help='independently selected byte identities; not authorization')
+    parser.add_argument('--evidence-report', action='store_true',
+                        help='include acquired manifest digests and explicit selection status')
     args = parser.parse_args(argv)
     if args.manifest_pins is not None and len(args.manifest_pins) != 1:
         parser.error('MANIFEST_PIN_CONFIG: supply the pair exactly once')
@@ -393,7 +408,8 @@ def main(argv=None):
     except ValueError as exc:
         parser.error(str(exc))
     try:
-        report = dict(negative_controls=self_test(), **verify(args.base, manifest_pins=pins))
+        options = {'evidence_report': True} if args.evidence_report else {}
+        report = dict(negative_controls=self_test(), **verify(args.base, manifest_pins=pins, **options))
     except ValueError as exc:
         parser.exit(1, f'verification HOLD: {exc}\n')
     print(json.dumps(report, sort_keys=True))
