@@ -249,7 +249,23 @@ def read_metadata_snapshot(path, *, limit, reason, budget=None, dir_fd=None):
     return regular_snapshot(path, limit, reason, budget, dir_fd=dir_fd)
 
 
-def verify(base, *, budget=None):
+# Caller-selected pins are evidence of byte identity only; they do not prove
+# who selected them or authorize a release. None retains historical review.
+def validate_manifest_pins(manifest_pins):
+    if manifest_pins is None:
+        return None
+    need(type(manifest_pins) is tuple and len(manifest_pins) == 2 and
+         all(hex_id(pin, 64) for pin in manifest_pins), 'MANIFEST_PIN_CONFIG')
+    return manifest_pins
+
+
+def check_manifest_pin(raw, pin, reason):
+    if pin is not None:
+        need(hashlib.sha256(raw).hexdigest() == pin, reason)
+
+
+def verify(base, *, budget=None, manifest_pins=None):
+    manifest_pins = validate_manifest_pins(manifest_pins)
     # Pin the selected root and the three metadata directories before any body
     # read. Renaming/replacing their names cannot redirect subsequent reads.
     # This is local directory identity, not authenticated ownership or a
@@ -266,7 +282,7 @@ def verify(base, *, budget=None):
         roster = pin('r01', root)
         work = pin('work', root)
         pins = pin('pins', work)
-        return _verify_pinned(roster, work, pins, budget=budget)
+        return _verify_pinned(roster, work, pins, budget=budget, manifest_pins=manifest_pins)
 
 
 def validate_run(run, names):
@@ -294,13 +310,15 @@ def validate_run(run, names):
     return rows
 
 
-def _verify_pinned(roster_fd, work_fd, pins_fd, *, budget=None):
+def _verify_pinned(roster_fd, work_fd, pins_fd, *, budget=None, manifest_pins=None):
+    roster_pin, run_pin = manifest_pins if manifest_pins is not None else (None, None)
     # Candidate requires explicit finite budget for full review. Defaults are
     # calibrated only for the retained 509-root Apple roster, not global policy.
     if budget is None:
         budget = ReviewBudget(64 * 1024 * 1024, 256 * 1024 * 1024)
     roster_raw = read_metadata_snapshot(Path('apple-distributions-roster.jsonl'),
                                         limit=MAX_ROSTER_BYTES, reason='ROSTER_BYTES_LIMIT', budget=budget, dir_fd=roster_fd)
+    check_manifest_pin(roster_raw, roster_pin, 'ROSTER_SELECTION_PIN')
     roster = [strict_loads(line) for line in roster_raw.decode('utf-8').splitlines()]
     names = []
     ids = set()
@@ -314,8 +332,10 @@ def _verify_pinned(roster_fd, work_fd, pins_fd, *, budget=None):
         need(m is not None and r.get('visibility') == 'public' and repo_id not in ids, 'ROSTER')
         names.append(m[1]); ids.add(repo_id)
     need(len(names) == len(set(n.casefold() for n in names)) == 509, 'ROSTER_COUNT')
-    run = strict_loads(read_metadata_snapshot(Path('run.json'), limit=MAX_RUN_BYTES,
-                                              reason='RUN_BYTES_LIMIT', budget=budget, dir_fd=work_fd))
+    run_raw = read_metadata_snapshot(Path('run.json'), limit=MAX_RUN_BYTES,
+                                     reason='RUN_BYTES_LIMIT', budget=budget, dir_fd=work_fd)
+    check_manifest_pin(run_raw, run_pin, 'RUN_SELECTION_PIN')
+    run = strict_loads(run_raw)
     rows = validate_run(run, names)
     totals = dict(tracked_blobs=0, gitlink_holds=0, lfs_pointer_holds=0, expanded_bytes=0)
     for r in rows:
