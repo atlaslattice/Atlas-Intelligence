@@ -287,6 +287,15 @@ def verify(base, *, budget=None, manifest_pins=None, evidence_report=False):
                               evidence_report=evidence_report)
 
 
+def parse_roster_jsonl(raw):
+    # JSON Lines is LF-framed (CRLF is valid JSON whitespace). Unicode
+    # separators inside JSON strings are data, not record boundaries.
+    lines = raw.decode('utf-8').split('\n')
+    if lines[-1] == '':
+        lines.pop()
+    return [strict_loads(line) for line in lines]
+
+
 def validate_run(run, names):
     need(type(run) is dict, 'RUN_SHAPE')
     rows = run.get('results')
@@ -322,7 +331,7 @@ def _verify_pinned(roster_fd, work_fd, pins_fd, *, budget=None, manifest_pins=No
     roster_raw = read_metadata_snapshot(Path('apple-distributions-roster.jsonl'),
                                         limit=MAX_ROSTER_BYTES, reason='ROSTER_BYTES_LIMIT', budget=budget, dir_fd=roster_fd)
     check_manifest_pin(roster_raw, roster_pin, 'ROSTER_SELECTION_PIN')
-    roster = [strict_loads(line) for line in roster_raw.decode('utf-8').splitlines()]
+    roster = parse_roster_jsonl(roster_raw)
     names = []
     ids = set()
     for r in roster:
