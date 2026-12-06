@@ -3,6 +3,7 @@ No authority, rights, execution, or source-body certification is inferred.
 """
 import gzip, hashlib, io, json, math, os, re, stat, sys
 from pathlib import Path
+from contextlib import ExitStack
 
 
 def need(ok, reason):
@@ -100,32 +101,35 @@ class ReviewBudget:
         setattr(self, kind + '_bytes', getattr(self, kind + '_bytes') + amount)
 
 
-def open_snapshot_fd(path):
-    # Walk from a pinned root/cwd descriptor; never follow a path-component
-    # symlink. This anchors one acquisition, not an entire archive transaction.
+def open_snapshot_fd(path, *, dir_fd=None, directory_only=False):
+    # Walk from a pinned root/cwd descriptor; never follow a component symlink.
     path = Path(path)
     parts = path.parts[1:] if path.anchor else path.parts
-    need(parts and '..' not in parts, 'REGULAR_FILE_PATH_HOLD')
+    need((parts or directory_only) and '..' not in parts and
+         (dir_fd is None or not path.anchor), 'REGULAR_FILE_PATH_HOLD')
     if not all(hasattr(os, f) for f in ('O_NOFOLLOW', 'O_NONBLOCK', 'O_CLOEXEC', 'O_DIRECTORY')) or os.open not in os.supports_dir_fd:
         raise ValueError('REGULAR_FILE_PLATFORM_HOLD')
     flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC
-    directory = os.open(path.anchor or '.', flags | os.O_DIRECTORY)
+    directory = (os.dup(dir_fd) if dir_fd is not None else
+                 os.open(path.anchor or '.', flags | os.O_DIRECTORY))
     try:
-        for component in parts[:-1]:
+        for component in (parts if directory_only else parts[:-1]):
             child = os.open(component, flags | os.O_DIRECTORY, dir_fd=directory)
             os.close(directory)
             directory = child
+        if directory_only:
+            return os.dup(directory)
         return os.open(parts[-1], flags, dir_fd=directory)
     finally:
         os.close(directory)
 
 
-def regular_snapshot(path, limit, reason, budget=None):
+def regular_snapshot(path, limit, reason, budget=None, *, dir_fd=None):
     # Reject symlinks throughout this acquisition and nonregular final files.
-    # Cross-file directory identity and concurrent writers remain outside scope.
+    # Concurrent writers and authenticated root selection remain outside scope.
     cap = limit if budget is None else min(limit, budget.remaining('wire'))
     try:
-        fd = open_snapshot_fd(path)
+        fd = open_snapshot_fd(path, dir_fd=dir_fd)
     except OSError as exc:
         raise ValueError('REGULAR_FILE_OPEN_HOLD') from exc
     try:
@@ -151,9 +155,9 @@ def regular_snapshot(path, limit, reason, budget=None):
         os.close(fd)
 
 
-def read_ledger_snapshot(path, *, compressed_limit=MAX_LEDGER_COMPRESSED_BYTES, budget=None):
+def read_ledger_snapshot(path, *, compressed_limit=MAX_LEDGER_COMPRESSED_BYTES, budget=None, dir_fd=None):
     need(type(compressed_limit) is int and compressed_limit >= 0, 'LEDGER_LIMIT_CONFIG')
-    return regular_snapshot(path, compressed_limit, 'LEDGER_COMPRESSED_LIMIT', budget)
+    return regular_snapshot(path, compressed_limit, 'LEDGER_COMPRESSED_LIMIT', budget, dir_fd=dir_fd)
 
 
 def iter_ledger_rows(compressed, *, decoded_limit=MAX_LEDGER_DECODED_BYTES,
@@ -234,18 +238,38 @@ MAX_ROSTER_BYTES = 4 * 1024 * 1024
 MAX_RUN_BYTES = 16 * 1024 * 1024
 
 
-def read_metadata_snapshot(path, *, limit, reason, budget=None):
+def read_metadata_snapshot(path, *, limit, reason, budget=None, dir_fd=None):
     need(type(limit) is int and limit >= 0, 'METADATA_LIMIT_CONFIG')
-    return regular_snapshot(path, limit, reason, budget)
+    return regular_snapshot(path, limit, reason, budget, dir_fd=dir_fd)
 
 
 def verify(base, *, budget=None):
+    # Pin the selected root and the three metadata directories before any body
+    # read. Renaming/replacing their names cannot redirect subsequent reads.
+    # This is local directory identity, not authenticated ownership or a
+    # transaction against concurrent file replacement within those directories.
+    with ExitStack() as stack:
+        def pin(path, parent=None):
+            try:
+                fd = open_snapshot_fd(path, dir_fd=parent, directory_only=True)
+            except OSError as exc:
+                raise ValueError('REGULAR_FILE_OPEN_HOLD') from exc
+            stack.callback(os.close, fd)
+            return fd
+        root = pin(base)
+        roster = pin('r01', root)
+        work = pin('work', root)
+        pins = pin('pins', work)
+        return _verify_pinned(roster, work, pins, budget=budget)
+
+
+def _verify_pinned(roster_fd, work_fd, pins_fd, *, budget=None):
     # Candidate requires explicit finite budget for full review. Defaults are
     # calibrated only for the retained 509-root Apple roster, not global policy.
     if budget is None:
         budget = ReviewBudget(64 * 1024 * 1024, 256 * 1024 * 1024)
-    roster_raw = read_metadata_snapshot(base/'r01/apple-distributions-roster.jsonl',
-                                        limit=MAX_ROSTER_BYTES, reason='ROSTER_BYTES_LIMIT', budget=budget)
+    roster_raw = read_metadata_snapshot(Path('apple-distributions-roster.jsonl'),
+                                        limit=MAX_ROSTER_BYTES, reason='ROSTER_BYTES_LIMIT', budget=budget, dir_fd=roster_fd)
     roster = [strict_loads(line) for line in roster_raw.decode('utf-8').splitlines()]
     names = []
     ids = set()
@@ -254,20 +278,20 @@ def verify(base, *, budget=None):
         need(m is not None and r['visibility'] == 'public' and r['id'] not in ids, 'ROSTER')
         names.append(m[1]); ids.add(r['id'])
     need(len(names) == len(set(n.casefold() for n in names)) == 509, 'ROSTER_COUNT')
-    run = strict_loads(read_metadata_snapshot(base/'work/run.json', limit=MAX_RUN_BYTES,
-                                              reason='RUN_BYTES_LIMIT', budget=budget))
+    run = strict_loads(read_metadata_snapshot(Path('run.json'), limit=MAX_RUN_BYTES,
+                                              reason='RUN_BYTES_LIMIT', budget=budget, dir_fd=work_fd))
     rows = run['results']
     need(len(rows) == 509 and set(r['repo'] for r in rows) == set(names), 'RUN_SCOPE')
     totals = dict(tracked_blobs=0, gitlink_holds=0, lfs_pointer_holds=0, expanded_bytes=0)
     for r in rows:
-        name = r['repo']; p = base/'work/pins'/f'{name}.paths.gz'
+        name = r['repo']; p = Path(f'{name}.paths.gz')
         need(r['status'] == 'TRACKED_TREE_VERIFIED' and hex_id(r['commit'], 40), 'RECEIPT')
         expected = json.dumps(r, sort_keys=True, separators=(',', ':')).encode()+b'\n'
-        actual = read_metadata_snapshot(base/'work/pins'/f'{name}.json', limit=len(expected),
-                                        reason='RECEIPT_BYTES', budget=budget)
+        actual = read_metadata_snapshot(Path(f'{name}.json'), limit=len(expected),
+                                        reason='RECEIPT_BYTES', budget=budget, dir_fd=pins_fd)
         need(actual == expected, 'RECEIPT_BYTES')
         # Decode the same immutable compressed bytes that were hashed.
-        compressed = read_ledger_snapshot(p, budget=budget)
+        compressed = read_ledger_snapshot(p, budget=budget, dir_fd=pins_fd)
         need(hashlib.sha256(compressed).hexdigest() == r['ledger_sha256'], 'LEDGER_PIN')
         root, counts = root_and_counts(iter_ledger_rows(compressed, budget=budget))
         need(root == r['tree'], 'TREE_ROOT')

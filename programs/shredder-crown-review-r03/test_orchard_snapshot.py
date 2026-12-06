@@ -64,8 +64,8 @@ class OrchardSnapshotTests(unittest.TestCase):
                     def swap(path, **kwargs):
                         # Substitute only after the real bounded acquisition.
                         data = read_snapshot(path, **kwargs)
-                        if path == target:
-                            path.write_bytes(replacement)
+                        if path.name == target.name:
+                            target.write_bytes(replacement)
                         return data
 
                     with self.subTest(row=i, variant=j), patch.object(guard, 'read_ledger_snapshot', swap):
