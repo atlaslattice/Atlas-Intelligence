@@ -263,6 +263,31 @@ def verify(base, *, budget=None):
         return _verify_pinned(roster, work, pins, budget=budget)
 
 
+def validate_run(run, names):
+    need(type(run) is dict, 'RUN_SHAPE')
+    rows = run.get('results')
+    need(type(rows) is list and len(rows) == len(names) == 509, 'RUN_SCOPE')
+    seen = set()
+    count_keys = ('tracked_blobs', 'gitlink_holds', 'lfs_pointer_holds', 'expanded_bytes')
+    allowed = set(names)
+    declared = dict.fromkeys(count_keys, 0)
+    for r in rows:
+        need(type(r) is dict and type(r.get('repo')) is str, 'RUN_ROW_SHAPE')
+        name = r['repo']
+        need(name in allowed and name not in seen, 'RUN_SCOPE')
+        seen.add(name)
+        need(r.get('status') == 'TRACKED_TREE_VERIFIED' and hex_id(r.get('commit'), 40), 'RECEIPT')
+        need(hex_id(r.get('tree'), 40) and hex_id(r.get('ledger_sha256'), 64), 'RUN_PIN')
+        for k in count_keys:
+            v = r.get(k)
+            need(type(v) is int and v >= 0, 'COUNT')
+            declared[k] += v
+    for k, v in declared.items():
+        need(type(run.get(k)) is int and run[k] == v, 'TOTAL')
+    need(run.get('release_eligible') is False and all(type(run.get(k)) is int and run[k] == 0 for k in ('donor_executions', 'canonical_writes')), 'AUTHORITY')
+    return rows
+
+
 def _verify_pinned(roster_fd, work_fd, pins_fd, *, budget=None):
     # Candidate requires explicit finite budget for full review. Defaults are
     # calibrated only for the retained 509-root Apple roster, not global policy.
@@ -283,8 +308,7 @@ def _verify_pinned(roster_fd, work_fd, pins_fd, *, budget=None):
     need(len(names) == len(set(n.casefold() for n in names)) == 509, 'ROSTER_COUNT')
     run = strict_loads(read_metadata_snapshot(Path('run.json'), limit=MAX_RUN_BYTES,
                                               reason='RUN_BYTES_LIMIT', budget=budget, dir_fd=work_fd))
-    rows = run['results']
-    need(len(rows) == 509 and set(r['repo'] for r in rows) == set(names), 'RUN_SCOPE')
+    rows = validate_run(run, names)
     totals = dict(tracked_blobs=0, gitlink_holds=0, lfs_pointer_holds=0, expanded_bytes=0)
     for r in rows:
         name = r['repo']; p = Path(f'{name}.paths.gz')
