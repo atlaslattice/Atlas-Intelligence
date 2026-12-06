@@ -38,6 +38,29 @@ def strict_loads(raw):
                       parse_float=finite_float)
 
 
+# Review-only limits, not an authenticated resource reservation.  Count
+# decoded JSONL bytes, not the donor sizes declared inside ledger rows.
+MAX_LEDGER_DECODED_BYTES = 256 * 1024 * 1024
+MAX_LEDGER_ROW_BYTES = 1024 * 1024
+
+
+def iter_ledger_rows(compressed, *, decoded_limit=MAX_LEDGER_DECODED_BYTES,
+                     row_limit=MAX_LEDGER_ROW_BYTES):
+    need(type(decoded_limit) is int and decoded_limit >= 0 and
+         type(row_limit) is int and row_limit > 0, 'LEDGER_LIMIT_CONFIG')
+    remaining = decoded_limit
+    with gzip.open(io.BytesIO(compressed), 'rb') as stream:
+        while True:
+            # One sentinel byte distinguishes exact exhaustion from overflow.
+            raw = stream.readline(min(remaining, row_limit) + 1)
+            if not raw:
+                break
+            need(len(raw) <= remaining, 'LEDGER_DECODED_LIMIT')
+            need(len(raw) <= row_limit, 'LEDGER_ROW_LIMIT')
+            remaining -= len(raw)
+            yield strict_loads(raw.decode('ascii'))
+
+
 def root_and_counts(rows):
     root = {}
     counts = dict(tracked_blobs=0, gitlink_holds=0, lfs_pointer_holds=0, expanded_bytes=0)
@@ -93,8 +116,7 @@ def verify(base):
         # Decode the same immutable compressed bytes that were hashed.
         compressed = p.read_bytes()
         need(hashlib.sha256(compressed).hexdigest() == r['ledger_sha256'], 'LEDGER_PIN')
-        with gzip.open(io.BytesIO(compressed), 'rt', encoding='ascii') as f:
-            root, counts = root_and_counts(map(strict_loads, f))
+        root, counts = root_and_counts(iter_ledger_rows(compressed))
         need(root == r['tree'], 'TREE_ROOT')
         for k, v in counts.items():
             need(type(r[k]) is int and v == r[k], 'COUNT')
