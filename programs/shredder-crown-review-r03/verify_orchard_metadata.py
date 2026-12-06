@@ -1,7 +1,7 @@
 """Offline review guard for Apple ABCDE v1 metadata; never opens donor bodies.
 No authority, rights, execution, or source-body certification is inferred.
 """
-import gzip, hashlib, json, math, re, sys
+import gzip, hashlib, io, json, math, re, sys
 from pathlib import Path
 
 
@@ -90,8 +90,10 @@ def verify(base):
         name = r['repo']; p = base/'work/pins'/f'{name}.paths.gz'
         need(r['status'] == 'TRACKED_TREE_VERIFIED' and hex_id(r['commit'], 40), 'RECEIPT')
         need((base/'work/pins'/f'{name}.json').read_bytes() == (json.dumps(r, sort_keys=True, separators=(',', ':')).encode()+b'\n'), 'RECEIPT_BYTES')
-        need(hashlib.sha256(p.read_bytes()).hexdigest() == r['ledger_sha256'], 'LEDGER_PIN')
-        with gzip.open(p, 'rt', encoding='ascii') as f:
+        # Decode the same immutable compressed bytes that were hashed.
+        compressed = p.read_bytes()
+        need(hashlib.sha256(compressed).hexdigest() == r['ledger_sha256'], 'LEDGER_PIN')
+        with gzip.open(io.BytesIO(compressed), 'rt', encoding='ascii') as f:
             root, counts = root_and_counts(map(strict_loads, f))
         need(root == r['tree'], 'TREE_ROOT')
         for k, v in counts.items():
