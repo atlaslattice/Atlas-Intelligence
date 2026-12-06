@@ -44,6 +44,17 @@ MAX_LEDGER_DECODED_BYTES = 256 * 1024 * 1024
 MAX_LEDGER_ROW_BYTES = 1024 * 1024
 
 
+MAX_LEDGER_COMPRESSED_BYTES = 64 * 1024 * 1024
+
+
+def read_ledger_snapshot(path, *, compressed_limit=MAX_LEDGER_COMPRESSED_BYTES):
+    need(type(compressed_limit) is int and compressed_limit >= 0, 'LEDGER_LIMIT_CONFIG')
+    with path.open('rb') as stream:
+        compressed = stream.read(compressed_limit + 1)
+    need(len(compressed) <= compressed_limit, 'LEDGER_COMPRESSED_LIMIT')
+    return compressed
+
+
 def iter_ledger_rows(compressed, *, decoded_limit=MAX_LEDGER_DECODED_BYTES,
                      row_limit=MAX_LEDGER_ROW_BYTES):
     need(type(decoded_limit) is int and decoded_limit >= 0 and
@@ -114,7 +125,7 @@ def verify(base):
         need(r['status'] == 'TRACKED_TREE_VERIFIED' and hex_id(r['commit'], 40), 'RECEIPT')
         need((base/'work/pins'/f'{name}.json').read_bytes() == (json.dumps(r, sort_keys=True, separators=(',', ':')).encode()+b'\n'), 'RECEIPT_BYTES')
         # Decode the same immutable compressed bytes that were hashed.
-        compressed = p.read_bytes()
+        compressed = read_ledger_snapshot(p)
         need(hashlib.sha256(compressed).hexdigest() == r['ledger_sha256'], 'LEDGER_PIN')
         root, counts = root_and_counts(iter_ledger_rows(compressed))
         need(root == r['tree'], 'TREE_ROOT')
