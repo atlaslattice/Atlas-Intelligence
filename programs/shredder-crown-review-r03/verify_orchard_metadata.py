@@ -98,13 +98,31 @@ def root_and_counts(rows):
         need(parts[-1] not in d, 'DUPLICATE')
         d[parts[-1]] = (mode, oid)
 
-    def tree(d):
-        b = bytearray()
-        for name, v in sorted(d.items(), key=lambda item: item[0] + (b'/' if type(item[1]) is dict else b'')):
-            mode, oid = ('40000', tree(v)) if type(v) is dict else v
-            b.extend(mode.encode() + b' ' + name + b'\0' + bytes.fromhex(oid))
-        return hashlib.sha1(b'tree ' + str(len(b)).encode() + b'\0' + b).hexdigest()
-    return tree(root), counts
+    def entries(d):
+        return iter(sorted(d.items(), key=lambda item: item[0] + (b'/' if type(item[1]) is dict else b'')))
+
+    def append_entry(body, name, mode, oid):
+        body.extend(mode.encode() + b' ' + name + b'\0' + bytes.fromhex(oid))
+
+    # Postorder tree hashing with explicit frames: a metadata path may have
+    # more components than the interpreter's recursion limit. Each completed
+    # child is appended in its original Git byte-sort position.
+    stack = [(entries(root), bytearray(), None)]
+    while stack:
+        remaining, body, parent_name = stack[-1]
+        entry = next(remaining, None)
+        if entry is None:
+            oid = hashlib.sha1(b'tree ' + str(len(body)).encode() + b'\0' + body).hexdigest()
+            stack.pop()
+            if not stack:
+                return oid, counts
+            append_entry(stack[-1][1], parent_name, '40000', oid)
+        else:
+            name, value = entry
+            if type(value) is dict:
+                stack.append((entries(value), bytearray(), name))
+            else:
+                append_entry(body, name, *value)
 
 
 # Provisional wire caps for review metadata, not measured production budgets.
