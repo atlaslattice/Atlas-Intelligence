@@ -100,14 +100,32 @@ class ReviewBudget:
         setattr(self, kind + '_bytes', getattr(self, kind + '_bytes') + amount)
 
 
-def regular_snapshot(path, limit, reason, budget=None):
-    # Linux/POSIX candidate: reject final symlinks and special files. Parent
-    # directory custody and concurrent writers are outside this local contract.
-    cap = limit if budget is None else min(limit, budget.remaining('wire'))
-    if not all(hasattr(os, f) for f in ('O_NOFOLLOW', 'O_NONBLOCK', 'O_CLOEXEC')):
+def open_snapshot_fd(path):
+    # Walk from a pinned root/cwd descriptor; never follow a path-component
+    # symlink. This anchors one acquisition, not an entire archive transaction.
+    path = Path(path)
+    parts = path.parts[1:] if path.anchor else path.parts
+    need(parts and '..' not in parts, 'REGULAR_FILE_PATH_HOLD')
+    if not all(hasattr(os, f) for f in ('O_NOFOLLOW', 'O_NONBLOCK', 'O_CLOEXEC', 'O_DIRECTORY')) or os.open not in os.supports_dir_fd:
         raise ValueError('REGULAR_FILE_PLATFORM_HOLD')
+    flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC
+    directory = os.open(path.anchor or '.', flags | os.O_DIRECTORY)
     try:
-        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+        for component in parts[:-1]:
+            child = os.open(component, flags | os.O_DIRECTORY, dir_fd=directory)
+            os.close(directory)
+            directory = child
+        return os.open(parts[-1], flags, dir_fd=directory)
+    finally:
+        os.close(directory)
+
+
+def regular_snapshot(path, limit, reason, budget=None):
+    # Reject symlinks throughout this acquisition and nonregular final files.
+    # Cross-file directory identity and concurrent writers remain outside scope.
+    cap = limit if budget is None else min(limit, budget.remaining('wire'))
+    try:
+        fd = open_snapshot_fd(path)
     except OSError as exc:
         raise ValueError('REGULAR_FILE_OPEN_HOLD') from exc
     try:
