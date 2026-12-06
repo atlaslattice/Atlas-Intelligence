@@ -377,5 +377,27 @@ def self_test():
     return 144
 
 
+def main(argv=None):
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument('base', type=Path)
+    parser.add_argument('--manifest-pins', nargs=2, action='append',
+                        metavar=('ROSTER_SHA256', 'RUN_SHA256'),
+                        help='independently selected byte identities; not authorization')
+    args = parser.parse_args(argv)
+    if args.manifest_pins is not None and len(args.manifest_pins) != 1:
+        parser.error('MANIFEST_PIN_CONFIG: supply the pair exactly once')
+    pins = None if args.manifest_pins is None else tuple(args.manifest_pins[0])
+    try:
+        pins = validate_manifest_pins(pins)
+    except ValueError as exc:
+        parser.error(str(exc))
+    try:
+        report = dict(negative_controls=self_test(), **verify(args.base, manifest_pins=pins))
+    except ValueError as exc:
+        parser.exit(1, f'verification HOLD: {exc}\n')
+    print(json.dumps(report, sort_keys=True))
+
+
 if __name__ == '__main__':
-    print(json.dumps(dict(negative_controls=self_test(), **verify(Path(sys.argv[1]))), sort_keys=True))
+    main()
