@@ -107,8 +107,23 @@ def root_and_counts(rows):
     return tree(root), counts
 
 
+# Provisional wire caps for review metadata, not measured production budgets.
+MAX_ROSTER_BYTES = 4 * 1024 * 1024
+MAX_RUN_BYTES = 16 * 1024 * 1024
+
+
+def read_metadata_snapshot(path, *, limit, reason):
+    need(type(limit) is int and limit >= 0, 'METADATA_LIMIT_CONFIG')
+    with path.open('rb') as stream:
+        raw = stream.read(limit + 1)
+    need(len(raw) <= limit, reason)
+    return raw
+
+
 def verify(base):
-    roster = [strict_loads(line) for line in (base/'r01/apple-distributions-roster.jsonl').read_text().splitlines()]
+    roster_raw = read_metadata_snapshot(base/'r01/apple-distributions-roster.jsonl',
+                                        limit=MAX_ROSTER_BYTES, reason='ROSTER_BYTES_LIMIT')
+    roster = [strict_loads(line) for line in roster_raw.decode('utf-8').splitlines()]
     names = []
     ids = set()
     for r in roster:
@@ -116,14 +131,18 @@ def verify(base):
         need(m is not None and r['visibility'] == 'public' and r['id'] not in ids, 'ROSTER')
         names.append(m[1]); ids.add(r['id'])
     need(len(names) == len(set(n.casefold() for n in names)) == 509, 'ROSTER_COUNT')
-    run = strict_loads((base/'work/run.json').read_bytes())
+    run = strict_loads(read_metadata_snapshot(base/'work/run.json', limit=MAX_RUN_BYTES,
+                                              reason='RUN_BYTES_LIMIT'))
     rows = run['results']
     need(len(rows) == 509 and set(r['repo'] for r in rows) == set(names), 'RUN_SCOPE')
     totals = dict(tracked_blobs=0, gitlink_holds=0, lfs_pointer_holds=0, expanded_bytes=0)
     for r in rows:
         name = r['repo']; p = base/'work/pins'/f'{name}.paths.gz'
         need(r['status'] == 'TRACKED_TREE_VERIFIED' and hex_id(r['commit'], 40), 'RECEIPT')
-        need((base/'work/pins'/f'{name}.json').read_bytes() == (json.dumps(r, sort_keys=True, separators=(',', ':')).encode()+b'\n'), 'RECEIPT_BYTES')
+        expected = json.dumps(r, sort_keys=True, separators=(',', ':')).encode()+b'\n'
+        actual = read_metadata_snapshot(base/'work/pins'/f'{name}.json', limit=len(expected),
+                                        reason='RECEIPT_BYTES')
+        need(actual == expected, 'RECEIPT_BYTES')
         # Decode the same immutable compressed bytes that were hashed.
         compressed = read_ledger_snapshot(p)
         need(hashlib.sha256(compressed).hexdigest() == r['ledger_sha256'], 'LEDGER_PIN')
