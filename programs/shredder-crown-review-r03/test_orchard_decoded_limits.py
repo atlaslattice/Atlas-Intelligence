@@ -4,7 +4,7 @@ import io
 import unittest
 import tempfile
 from pathlib import Path
-from unittest.mock import Mock, patch
+from unittest.mock import patch
 
 import verify_orchard_metadata as guard
 
@@ -77,17 +77,17 @@ class SnapshotTests(unittest.TestCase):
                 sizes.append(n)
                 return super().read(n)
         sizes = []
-        path = Mock()
-        path.open.return_value = RecordingStream(b'x' * 1000)
-        with self.assertRaisesRegex(ValueError, 'LEDGER_COMPRESSED_LIMIT'):
-            guard.read_ledger_snapshot(path, compressed_limit=32)
-        self.assertEqual(sizes, [33])
-        path.open.assert_called_once_with('rb')
-        path.reset_mock()
-        for bad in (True, -1, 1.5, None):
-            with self.assertRaisesRegex(ValueError, 'LEDGER_LIMIT_CONFIG'):
-                guard.read_ledger_snapshot(path, compressed_limit=bad)
-        path.open.assert_not_called()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'ledger.gz'
+            path.write_bytes(b'x' * 32)
+            with patch.object(guard.os, 'fdopen', return_value=RecordingStream(b'x' * 33)):
+                with self.assertRaisesRegex(ValueError, 'LEDGER_COMPRESSED_LIMIT'):
+                    guard.read_ledger_snapshot(path, compressed_limit=32)
+            self.assertEqual(sizes, [33])
+            with patch.object(guard.os, 'open', side_effect=AssertionError('opened')):
+                for bad in (True, -1, 1.5, None):
+                    with self.assertRaisesRegex(ValueError, 'LEDGER_LIMIT_CONFIG'):
+                        guard.read_ledger_snapshot(path, compressed_limit=bad)
 
 
 if __name__ == '__main__':

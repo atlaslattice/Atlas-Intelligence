@@ -1,7 +1,7 @@
 """Offline review guard for Apple ABCDE v1 metadata; never opens donor bodies.
 No authority, rights, execution, or source-body certification is inferred.
 """
-import gzip, hashlib, io, json, math, re, sys
+import gzip, hashlib, io, json, math, os, re, stat, sys
 from pathlib import Path
 
 
@@ -83,27 +83,77 @@ MAX_LEDGER_ROW_BYTES = 1024 * 1024
 MAX_LEDGER_COMPRESSED_BYTES = 64 * 1024 * 1024
 
 
-def read_ledger_snapshot(path, *, compressed_limit=MAX_LEDGER_COMPRESSED_BYTES):
+# Local, fail-closed logical admission accounting; no host reservation or RAM claim.
+class ReviewBudget:
+    def __init__(self, wire_limit, decoded_limit):
+        need(type(wire_limit) is int and wire_limit >= 0 and
+             type(decoded_limit) is int and decoded_limit >= 0, 'AGGREGATE_CONFIG')
+        self.wire_limit, self.decoded_limit = wire_limit, decoded_limit
+        self.wire_bytes = self.decoded_bytes = 0
+
+    def remaining(self, kind):
+        return getattr(self, kind + '_limit') - getattr(self, kind + '_bytes')
+
+    def admit(self, kind, amount):
+        need(type(amount) is int and 0 <= amount <= self.remaining(kind),
+             'AGGREGATE_' + kind.upper() + '_LIMIT')
+        setattr(self, kind + '_bytes', getattr(self, kind + '_bytes') + amount)
+
+
+def regular_snapshot(path, limit, reason, budget=None):
+    # Linux/POSIX candidate: reject final symlinks and special files. Parent
+    # directory custody and concurrent writers are outside this local contract.
+    cap = limit if budget is None else min(limit, budget.remaining('wire'))
+    if not all(hasattr(os, f) for f in ('O_NOFOLLOW', 'O_NONBLOCK', 'O_CLOEXEC')):
+        raise ValueError('REGULAR_FILE_PLATFORM_HOLD')
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+    except OSError as exc:
+        raise ValueError('REGULAR_FILE_OPEN_HOLD') from exc
+    try:
+        before = os.fstat(fd)
+        need(stat.S_ISREG(before.st_mode), 'REGULAR_FILE_REQUIRED')
+        # No body read on already-known oversize; sentinel catches growth.
+        if budget is not None:
+            need(before.st_size <= budget.remaining('wire'), 'AGGREGATE_WIRE_LIMIT')
+        need(before.st_size <= limit, reason)
+        with os.fdopen(fd, 'rb', closefd=False) as stream:
+            raw = stream.read(cap + 1)
+        after = os.fstat(fd)
+        if budget is not None:
+            need(len(raw) <= budget.remaining('wire'), 'AGGREGATE_WIRE_LIMIT')
+        need(len(raw) <= limit, reason)
+        need(len(raw) == before.st_size == after.st_size and
+             before.st_mtime_ns == after.st_mtime_ns and before.st_ctime_ns == after.st_ctime_ns,
+             'REGULAR_FILE_CHANGED')
+        if budget is not None:
+            budget.admit('wire', len(raw))
+        return raw
+    finally:
+        os.close(fd)
+
+
+def read_ledger_snapshot(path, *, compressed_limit=MAX_LEDGER_COMPRESSED_BYTES, budget=None):
     need(type(compressed_limit) is int and compressed_limit >= 0, 'LEDGER_LIMIT_CONFIG')
-    with path.open('rb') as stream:
-        compressed = stream.read(compressed_limit + 1)
-    need(len(compressed) <= compressed_limit, 'LEDGER_COMPRESSED_LIMIT')
-    return compressed
+    return regular_snapshot(path, compressed_limit, 'LEDGER_COMPRESSED_LIMIT', budget)
 
 
 def iter_ledger_rows(compressed, *, decoded_limit=MAX_LEDGER_DECODED_BYTES,
-                     row_limit=MAX_LEDGER_ROW_BYTES):
+                     row_limit=MAX_LEDGER_ROW_BYTES, budget=None):
     need(type(decoded_limit) is int and decoded_limit >= 0 and
          type(row_limit) is int and row_limit > 0, 'LEDGER_LIMIT_CONFIG')
     remaining = decoded_limit
     with gzip.open(io.BytesIO(compressed), 'rb') as stream:
         while True:
             # One sentinel byte distinguishes exact exhaustion from overflow.
-            raw = stream.readline(min(remaining, row_limit) + 1)
+            raw = stream.readline(min(remaining, row_limit,
+                                      budget.remaining('decoded') if budget is not None else remaining) + 1)
             if not raw:
                 break
             need(len(raw) <= remaining, 'LEDGER_DECODED_LIMIT')
             need(len(raw) <= row_limit, 'LEDGER_ROW_LIMIT')
+            if budget is not None:
+                budget.admit('decoded', len(raw))
             remaining -= len(raw)
             yield strict_loads(raw.decode('ascii'))
 
@@ -166,17 +216,18 @@ MAX_ROSTER_BYTES = 4 * 1024 * 1024
 MAX_RUN_BYTES = 16 * 1024 * 1024
 
 
-def read_metadata_snapshot(path, *, limit, reason):
+def read_metadata_snapshot(path, *, limit, reason, budget=None):
     need(type(limit) is int and limit >= 0, 'METADATA_LIMIT_CONFIG')
-    with path.open('rb') as stream:
-        raw = stream.read(limit + 1)
-    need(len(raw) <= limit, reason)
-    return raw
+    return regular_snapshot(path, limit, reason, budget)
 
 
-def verify(base):
+def verify(base, *, budget=None):
+    # Candidate requires explicit finite budget for full review. Defaults are
+    # calibrated only for the retained 509-root Apple roster, not global policy.
+    if budget is None:
+        budget = ReviewBudget(64 * 1024 * 1024, 256 * 1024 * 1024)
     roster_raw = read_metadata_snapshot(base/'r01/apple-distributions-roster.jsonl',
-                                        limit=MAX_ROSTER_BYTES, reason='ROSTER_BYTES_LIMIT')
+                                        limit=MAX_ROSTER_BYTES, reason='ROSTER_BYTES_LIMIT', budget=budget)
     roster = [strict_loads(line) for line in roster_raw.decode('utf-8').splitlines()]
     names = []
     ids = set()
@@ -186,7 +237,7 @@ def verify(base):
         names.append(m[1]); ids.add(r['id'])
     need(len(names) == len(set(n.casefold() for n in names)) == 509, 'ROSTER_COUNT')
     run = strict_loads(read_metadata_snapshot(base/'work/run.json', limit=MAX_RUN_BYTES,
-                                              reason='RUN_BYTES_LIMIT'))
+                                              reason='RUN_BYTES_LIMIT', budget=budget))
     rows = run['results']
     need(len(rows) == 509 and set(r['repo'] for r in rows) == set(names), 'RUN_SCOPE')
     totals = dict(tracked_blobs=0, gitlink_holds=0, lfs_pointer_holds=0, expanded_bytes=0)
@@ -195,12 +246,12 @@ def verify(base):
         need(r['status'] == 'TRACKED_TREE_VERIFIED' and hex_id(r['commit'], 40), 'RECEIPT')
         expected = json.dumps(r, sort_keys=True, separators=(',', ':')).encode()+b'\n'
         actual = read_metadata_snapshot(base/'work/pins'/f'{name}.json', limit=len(expected),
-                                        reason='RECEIPT_BYTES')
+                                        reason='RECEIPT_BYTES', budget=budget)
         need(actual == expected, 'RECEIPT_BYTES')
         # Decode the same immutable compressed bytes that were hashed.
-        compressed = read_ledger_snapshot(p)
+        compressed = read_ledger_snapshot(p, budget=budget)
         need(hashlib.sha256(compressed).hexdigest() == r['ledger_sha256'], 'LEDGER_PIN')
-        root, counts = root_and_counts(iter_ledger_rows(compressed))
+        root, counts = root_and_counts(iter_ledger_rows(compressed, budget=budget))
         need(root == r['tree'], 'TREE_ROOT')
         for k, v in counts.items():
             need(type(r[k]) is int and v == r[k], 'COUNT')
