@@ -1,7 +1,7 @@
 """Offline review guard for Apple ABCDE v1 metadata; never opens donor bodies.
 No authority, rights, execution, or source-body certification is inferred.
 """
-import gzip, hashlib, io, json, math, os, re, stat, sys
+import gzip, hashlib, io, json, math, os, re, stat, sys, zlib
 from pathlib import Path
 from contextlib import ExitStack
 
@@ -167,19 +167,23 @@ def iter_ledger_rows(compressed, *, decoded_limit=MAX_LEDGER_DECODED_BYTES,
     need(type(decoded_limit) is int and decoded_limit >= 0 and
          type(row_limit) is int and row_limit > 0, 'LEDGER_LIMIT_CONFIG')
     remaining = decoded_limit
-    with gzip.open(io.BytesIO(compressed), 'rb') as stream:
-        while True:
-            # One sentinel byte distinguishes exact exhaustion from overflow.
-            raw = stream.readline(min(remaining, row_limit,
-                                      budget.remaining('decoded') if budget is not None else remaining) + 1)
-            if not raw:
-                break
-            need(len(raw) <= remaining, 'LEDGER_DECODED_LIMIT')
-            need(len(raw) <= row_limit, 'LEDGER_ROW_LIMIT')
-            if budget is not None:
-                budget.admit('decoded', len(raw))
-            remaining -= len(raw)
-            yield strict_loads(raw.decode('ascii'))
+    need(compressed.startswith(b'\x1f\x8b'), 'LEDGER_GZIP_HOLD')
+    try:
+        with gzip.open(io.BytesIO(compressed), 'rb') as stream:
+            while True:
+                # One sentinel byte distinguishes exact exhaustion from overflow.
+                raw = stream.readline(min(remaining, row_limit,
+                                          budget.remaining('decoded') if budget is not None else remaining) + 1)
+                if not raw:
+                    break
+                need(len(raw) <= remaining, 'LEDGER_DECODED_LIMIT')
+                need(len(raw) <= row_limit, 'LEDGER_ROW_LIMIT')
+                if budget is not None:
+                    budget.admit('decoded', len(raw))
+                remaining -= len(raw)
+                yield strict_loads(raw.decode('ascii'))
+    except (gzip.BadGzipFile, EOFError, zlib.error) as exc:
+        raise ValueError('LEDGER_GZIP_HOLD') from exc
 
 
 def root_and_counts(rows):
