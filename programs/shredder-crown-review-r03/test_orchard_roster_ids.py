@@ -59,12 +59,7 @@ class RosterIdentityTests(unittest.TestCase):
                 self.assertEqual(guard.verify(base)['metadata_roots'], 509)
                 write(i, dict(original, id=str(roster[(i+1)%509]['id'])))
                 with patch.object(guard, 'read_metadata_snapshot', wraps=guard.read_metadata_snapshot) as read:
-                    with self.assertRaisesRegex(ValueError, '^ROSTER            self.assertEqual(guard.verify(base)['metadata_roots'], 509)
-
-
-if __name__ == '__main__':
-    unittest.main()
-):
+                    with self.assertRaisesRegex(ValueError, '^ROSTER$'):
                         guard.verify(base)
                     self.assertEqual(read.call_count, 1)
                 write(i, original)
