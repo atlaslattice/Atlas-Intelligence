@@ -19,6 +19,8 @@ def hex_id(v, n):
 # Structural depth is independent of Git path depth and metadata byte caps.
 # This is a provisional review limit, not a runtime resource reservation.
 MAX_JSON_DEPTH = 64
+# Provisional decimal integer token limit, independent of the CPython setting.
+MAX_JSON_INTEGER_DIGITS = 640
 
 
 def check_json_depth(raw):
@@ -59,6 +61,11 @@ def strict_loads(raw):
     def invalid_constant(value):
         raise ValueError('NONFINITE_JSON_CONSTANT')
 
+    def bounded_int(token):
+        digits = len(token) - int(token.startswith("-"))
+        need(digits <= MAX_JSON_INTEGER_DIGITS, "JSON_INTEGER_DIGITS_HOLD")
+        return int(token)
+
     def finite_float(token):
         value = float(token)
         # A zero mantissa is legitimate, including signed zero; a nonzero
@@ -89,7 +96,7 @@ def strict_loads(raw):
 
     try:
         result = json.loads(raw, object_pairs_hook=unique_pairs, parse_constant=invalid_constant,
-                            parse_float=finite_float)
+                            parse_float=finite_float, parse_int=bounded_int)
         scalar_strings(result)
         return result
     except RecursionError as exc:
