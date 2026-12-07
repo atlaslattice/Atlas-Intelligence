@@ -73,9 +73,25 @@ def strict_loads(raw):
             need(Decimal(token) == Decimal(repr(value)), 'JSON_FLOAT_ROUNDTRIP_HOLD')
         return value
 
+    def scalar_strings(value):
+        # JSON escape pairs decode to a scalar; lone surrogates do not.
+        # Reject non-interoperable strings, including object keys, without
+        # normalizing valid Unicode or modifying the acquired source bytes.
+        if isinstance(value, str):
+            need(re.search(r'[\ud800-\udfff]', value) is None, 'JSON_UNICODE_SCALAR_HOLD')
+        elif isinstance(value, list):
+            for item in value:
+                scalar_strings(item)
+        elif isinstance(value, dict):
+            for key, item in value.items():
+                scalar_strings(key)
+                scalar_strings(item)
+
     try:
-        return json.loads(raw, object_pairs_hook=unique_pairs, parse_constant=invalid_constant,
-                          parse_float=finite_float)
+        result = json.loads(raw, object_pairs_hook=unique_pairs, parse_constant=invalid_constant,
+                            parse_float=finite_float)
+        scalar_strings(result)
+        return result
     except RecursionError as exc:
         # A caller may lower its interpreter recursion budget. Fail closed.
         raise ValueError('JSON_DEPTH_LIMIT') from exc
