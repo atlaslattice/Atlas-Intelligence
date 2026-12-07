@@ -4,6 +4,7 @@ No authority, rights, execution, or source-body certification is inferred.
 import gzip, hashlib, io, json, math, os, re, stat, sys, zlib
 from pathlib import Path
 from contextlib import ExitStack
+from decimal import Decimal
 
 
 def need(ok, reason):
@@ -65,6 +66,11 @@ def strict_loads(raw):
         mantissa = re.split('[eE]', token, maxsplit=1)[0]
         need(math.isfinite(value) and (value != 0 or not re.search('[1-9]', mantissa)),
              'UNREPRESENTABLE_JSON_FLOAT')
+        # Receipt bytes are reconstructed using json.dumps. Refuse a decimal
+        # that would change numerical value when that float is serialized.
+        # The zero-mantissa guard above already preserves zero and its sign.
+        if value != 0:
+            need(Decimal(token) == Decimal(repr(value)), 'JSON_FLOAT_ROUNDTRIP_HOLD')
         return value
 
     try:
