@@ -108,6 +108,8 @@ def strict_loads(raw):
                             parse_float=finite_float, parse_int=bounded_int)
         scalar_strings(result)
         return result
+    except json.JSONDecodeError as exc:
+        raise ValueError('JSON_SYNTAX_HOLD') from exc
     except RecursionError as exc:
         # A caller may lower its interpreter recursion budget. Fail closed.
         raise ValueError('JSON_DEPTH_LIMIT') from exc
