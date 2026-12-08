@@ -45,10 +45,19 @@ def check_json_depth(raw):
             depth = max(0, depth - 1)
 
 
+def decode_metadata(raw, encoding, errors='strict'):
+    # Keep the existing ingress encodings and scalar policy. Normalize only
+    # byte-decoding failures; do not reinterpret or repair acquired bytes.
+    try:
+        return raw.decode(encoding, errors)
+    except UnicodeDecodeError as exc:
+        raise ValueError('JSON_ENCODING_HOLD') from exc
+
+
 def strict_loads(raw):
     # Match json.loads byte/BOM decoding before inspecting structure.
     if isinstance(raw, (bytes, bytearray)):
-        raw = raw.decode(json.detect_encoding(raw), 'surrogatepass')
+        raw = decode_metadata(raw, json.detect_encoding(raw), 'surrogatepass')
     check_json_depth(raw)
 
     def unique_pairs(pairs):
@@ -210,7 +219,7 @@ def iter_ledger_rows(compressed, *, decoded_limit=MAX_LEDGER_DECODED_BYTES,
                 if budget is not None:
                     budget.admit('decoded', len(raw))
                 remaining -= len(raw)
-                yield strict_loads(raw.decode('ascii'))
+                yield strict_loads(decode_metadata(raw, 'ascii'))
     except (gzip.BadGzipFile, EOFError, zlib.error) as exc:
         raise ValueError('LEDGER_GZIP_HOLD') from exc
 
@@ -319,7 +328,7 @@ def verify(base, *, budget=None, manifest_pins=None, evidence_report=False):
 def parse_roster_jsonl(raw):
     # JSON Lines is LF-framed (CRLF is valid JSON whitespace). Unicode
     # separators inside JSON strings are data, not record boundaries.
-    lines = raw.decode('utf-8').split('\n')
+    lines = decode_metadata(raw, 'utf-8').split('\n')
     if lines[-1] == '':
         lines.pop()
     return [strict_loads(line) for line in lines]
