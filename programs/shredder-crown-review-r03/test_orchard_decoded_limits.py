@@ -43,8 +43,9 @@ class DecodedLimitTests(unittest.TestCase):
         self.assertEqual(list(guard.iter_ledger_rows(wire, decoded_limit=4, row_limit=2)), [1, 2])
         self.assertEqual(list(guard.iter_ledger_rows(gzip.compress(b''), decoded_limit=0)), [])
         damaged = wire[:-1]
-        with self.assertRaises((EOFError, OSError)):
+        with self.assertRaisesRegex(ValueError, '^LEDGER_GZIP_HOLD$') as caught:
             list(guard.iter_ledger_rows(damaged, decoded_limit=4, row_limit=2))
+        self.assertIsInstance(caught.exception.__cause__, (EOFError, OSError))
 
     def test_probe_bounds_before_parse(self):
         wire = gzip.compress(b'"' + b'x' * 65536 + b'"\n', mtime=0)

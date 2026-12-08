@@ -25,7 +25,7 @@ def fixture(base, variant):
     for i in range(509):
         name = f'fixture-{variant}-{i}'
         roster.append(encode(dict(repo='apple-oss-distributions/' + name,
-                                  visibility='public', id=i)))
+                                  visibility='public', id=i+1)))
         a = f'a-{variant}-{i}'.encode()
         b = b'b'
         c = b'c'

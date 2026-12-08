@@ -27,7 +27,7 @@ def fixture(base):
     roster, rows = [], []
     for i in range(509):
         name = f'test{i}'
-        roster.append(encode(dict(repo='apple-oss-distributions/'+name, visibility='public', id=i)))
+        roster.append(encode(dict(repo='apple-oss-distributions/'+name, visibility='public', id=i+1)))
         receipt = dict(repo=name, status='TRACKED_TREE_VERIFIED', commit='c'*40,
                        tree=tree, ledger_sha256=hashlib.sha256(wire).hexdigest(),
                        tracked_blobs=1, gitlink_holds=0, lfs_pointer_holds=0, expanded_bytes=1)
