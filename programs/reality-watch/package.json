@@ -1,0 +1,13 @@
+{
+  "name": "@atlas/reality-watch-swarmchat",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Inert-by-default, source-linked, Work-scoped release discovery and Krypton Shredder candidate handoff",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "demo": "node examples/offline.mjs"
+  },
+  "engines": { "node": ">=20" },
+  "license": "MIT"
+}

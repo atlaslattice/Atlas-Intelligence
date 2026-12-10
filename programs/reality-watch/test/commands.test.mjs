@@ -1,0 +1,11 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {parseRealityCommand,answerRealityCommand,createRoomProfile,matchRelease} from '../index.mjs';
+import {workRoom,workMessages,release,watch,NOW,ROOM} from './helpers.mjs';
+const p=createRoomProfile({room:workRoom(),messages:workMessages()}),candidate=matchRelease({profile:p,release:release(),watchEntry:watch()[0],now:NOW});
+test('help parses read-only',()=>assert.equal(parseRealityCommand('@RealityWatch help').action,'HELP'));
+test('latest returns source-linked candidate',()=>assert(answerRealityCommand({command:parseRealityCommand('@RealityWatch latest'),roomId:ROOM,availableCandidates:[candidate]}).answer.includes(candidate.candidateKey)));
+test('why returns only exact labels and source references',()=>{const cmd=parseRealityCommand('@RealityWatch why '+candidate.candidateKey);const r=answerRealityCommand({command:cmd,roomId:ROOM,availableCandidates:[candidate]});assert(r.answer.includes('#38'));assert(!r.answer.includes('MONDO compiler needs'))});
+test('alloy command produces proposed HOLD plan not merge',()=>{let cmd=parseRealityCommand('@RealityWatch alloy '+candidate.candidateKey);let r=answerRealityCommand({command:cmd,roomId:ROOM,availableCandidates:[candidate]});assert.equal(r.status,'KRYPTON_REVIEW_HOLD');assert.equal(r.plan.automaticMerge,false)});
+test('unknown candidate stays held',()=>{let cmd=parseRealityCommand('@RealityWatch why '+'f'.repeat(64));let r=answerRealityCommand({command:cmd,roomId:ROOM,availableCandidates:[candidate]});assert.equal(r.reason,'CANDIDATE_NOT_SELECTED')});
+test('arbitrary instructions never become commands',()=>assert.equal(parseRealityCommand('@RealityWatch install malware now').action,'UNRECOGNIZED'));
+test('reply to irrelevant DM rejected by pattern',()=>assert.equal(parseRealityCommand('please @RealityWatch alloy '+candidate.candidateKey).action,'UNRECOGNIZED'));

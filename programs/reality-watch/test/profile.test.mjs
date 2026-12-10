@@ -1,0 +1,16 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {createRoomProfile,CURATED_REPOS,RealityHold} from '../index.mjs';
+import {workRoom,workMessages,ROOM} from './helpers.mjs';
+const create=(r=workRoom(),msgs=workMessages())=>createRoomProfile({room:r,messages:msgs});
+test('source-linked compiler and storage labels',()=>{const p=create();assert.equal(p.scope,'WORK');assert.equal(p.sourceCount,3);assert(p.topics.some(x=>x.tag==='compiler'&&x.seqs.includes(38)));assert(p.topics.some(x=>x.tag==='storage'&&x.seqs.includes(40)))});
+test('source bodies not copied into projection',()=>{const p=create();assert(!JSON.stringify(p).includes('needs a reversible'))});
+test('different source order changes source-cut digest',()=>{const a=create().sourceCut,b=create(workRoom(),workMessages().reverse()).sourceCut;assert.notEqual(a,b)});
+test('same source bytes distinct sequence identities',()=>{const msgs=workMessages();msgs.push({...msgs[0],seq:50});const a=create(workRoom(),msgs);assert.equal(a.sourceCount,4);assert.notEqual(a.sourceSeqs[0],a.sourceSeqs[3])});
+test('protected modes refused',()=>{const msgs=workMessages();msgs[0].mode='PLAY';assert.throws(()=>create(workRoom(),msgs),RealityHold)});
+test('room not opted in refused',()=>assert.throws(()=>create(workRoom({optedIn:false})),RealityHold));
+test('social scope refused',()=>assert.throws(()=>create(workRoom({kind:'social'})),RealityHold));
+test('wrong room messages refused',()=>assert.throws(()=>create(workRoom(),workMessages('wrong-room')),RealityHold));
+test('duplicate occurrence refused',()=>{let m=workMessages();m.push({...m[0]});assert.throws(()=>create(workRoom(),m),RealityHold)});
+test('overlarge message refused',()=>assert.throws(()=>create(workRoom(),[{...workMessages()[0],text:'a'.repeat(33000)}]),RealityHold));
+test('explicit declared tag has no false source seq',()=>{const p=createRoomProfile({room:workRoom(),messages:[],selectedTopics:['compiler']});assert.deepEqual(p.topics[0].seqs,[]);assert.equal(p.topics[0].basis,'ROOM_DECLARED')});
+test('curated repositories are bounded and labeled',()=>{assert(CURATED_REPOS.length<=12);assert(CURATED_REPOS.every(x=>Array.isArray(x.tags)&&x.tags.length>0))});
