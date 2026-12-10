@@ -20,7 +20,9 @@ export async function runRealityWatchCycle({host,github,roomId,principalId,botMe
   const peerWorkMessages=data.messages.filter(m=>m.memberId!==botMemberId);
   const profile=createRoomProfile({room,messages:peerWorkMessages});
   const releases=[];const sourceFailures=[];
-  for(const item of watchlist){
+  const activeTags=new Set(profile.topics.map(x=>x.tag));
+  const relevantRepos=watchlist.filter(item=>item.tags.some(tag=>activeTags.has(tag)));
+  for(const item of relevantRepos){
     try{const found=await github.discover(item.repo);assert(Array.isArray(found)&&found.length<=3,'RELEASE_LIST_BOUND');releases.push(...found)}
     catch(e){sourceFailures.push({repo:item.repo,reason:e instanceof RealityHold?e.code:'FEED_UNAVAILABLE'})}
   }
