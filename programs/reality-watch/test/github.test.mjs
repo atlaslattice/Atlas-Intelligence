@@ -20,3 +20,5 @@ test('NOASSERTION does not qualify reuse',async()=>{const {f}=mockFetch({license
 test('rate-limit result is hold, not emptiness',async()=>{const {f}=mockFetch({rate:true});const c=new GitHubReleaseClient({fetchImpl:f});await assert.rejects(c.discover(repo),e=>e.code==='GITHUB_RATE_LIMIT_HOLD')});
 test('invalid release date held',async()=>{const {f}=mockFetch({publishedAt:'yesterday'});const c=new GitHubReleaseClient({fetchImpl:f});await assert.rejects(c.discover(repo),RealityHold)});
 test('no arbitrary API URL from repo field',async()=>{const {f}=mockFetch();const c=new GitHubReleaseClient({fetchImpl:f});await assert.rejects(c.discover('https://169.254.169.254'),RealityHold)});
+
+test('archived repository cannot qualify a current recommendation',async()=>{const x=mockFetch();const f=async(url,args)=>{const r=await x.f(url,args);if(!url.includes('/releases?')){r.text=async()=>JSON.stringify({full_name:repo,license:{spdx_id:'MIT'},archived:true})}return r};const c=new GitHubReleaseClient({fetchImpl:f});await assert.rejects(c.discover(repo),e=>e.code==='GITHUB_REPO_ARCHIVED_HOLD')});

@@ -17,7 +17,7 @@ export function matchRelease({profile,release,watchEntry,now,days=45}){
   });
   // Stable delivery identity intentionally excludes evolving room source cuts.
   // A room may discuss more topics without re-announcing the same release.
-  const deliveryKey=seal('ATLAS/REALITY/WATCH/DELIVERY/1',{roomId:profile.roomId,releaseKey:release.releaseKey});
+  const deliveryKey=seal('ATLAS/REALITY/WATCH/DELIVERY/1',{roomId:profile.roomId,repository:release.repository.toLowerCase(),releaseId:release.releaseId});
   const humanDescription=`${safeText(release.repository)} ${safeText(release.tag)} may be relevant to ${actual.map(t=>safeText(t.tag)).join(', ')}.`;
   const licenseVerified=release.licenseStatus==='REPO_LICENSE_DECLARED_DEPENDENCIES_UNREVIEWED';
   return Object.freeze({

@@ -25,8 +25,10 @@ export class GitHubReleaseClient {
     this.cache.set(path,{etag:value.etag,value});return value;
   }
   async discover(repo){
-    const [metadata,releases]=await Promise.all([this.query(repo,'repo'),this.query(repo,'releases')]);
+    const metadata=await this.query(repo,'repo');
+    const releases=await this.query(repo,'releases');
     assert(metadata.payload.full_name?.toLowerCase()===repo.toLowerCase(),'GITHUB_REPO_SUBSTITUTION');
+    assert(metadata.payload.archived!==true&&metadata.payload.disabled!==true,'GITHUB_REPO_ARCHIVED_HOLD');
     assert(Array.isArray(releases.payload),'GITHUB_RELEASE_SCHEMA');
     const license=metadata.payload.license?.spdx_id;
     const licenseSpdx=typeof license==='string'&&license!=='NOASSERTION'&&/^[A-Za-z0-9.+-]{2,70}$/.test(license)?license:null;
